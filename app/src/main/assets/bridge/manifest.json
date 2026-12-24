@@ -1,0 +1,31 @@
+{
+  "manifest_version": 2,
+  "name": "nspotify bridge",
+  "version": "1.0",
+  "browser_specific_settings": { "gecko": { "id": "bridge@nspotify.kotwicha.me" } },
+  "permissions": [
+    "nativeMessaging",
+    "nativeMessagingFromContent",
+    "geckoViewAddons",
+    "cookies",
+    "storage",
+    "webRequest",
+    "webRequestBlocking",
+    "https://*.spotify.com/*",
+    "wss://*.spotify.com/*",
+    "https://*.spotifycdn.com/*"
+  ],
+  "background": { "scripts": ["data.js", "background.js", "library.js", "browse.js"] },
+  "content_scripts": [
+    {
+      "matches": ["https://*.spotify.com/*"],
+      "css": ["hide.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://accounts.spotify.com/*", "https://challenge.spotify.com/*"],
+      "js": ["form.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+app/src/main/assets/ublock/** -text linguist-vendored

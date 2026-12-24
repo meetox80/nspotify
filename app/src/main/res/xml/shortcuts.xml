@@ -1,0 +1,11 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="ublock"
+        android:shortcutShortLabel="@string/ublock_settings">
+        <intent
+            android:action="me.kotwicha.nspotify.UBLOCK"
+            android:targetClass="me.kotwicha.nspotify.MainActivity"
+            android:targetPackage="me.kotwicha.nspotify" />
+    </shortcut>
+</shortcuts>

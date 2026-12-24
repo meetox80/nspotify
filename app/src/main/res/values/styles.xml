@@ -1,0 +1,11 @@
+<resources>
+    <color name="background">#FDF8FF</color>
+    <color name="accent">#5B4BDB</color>
+    <color name="icon_background">#0F0F11</color>
+    <style name="AppTheme" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+</resources>
