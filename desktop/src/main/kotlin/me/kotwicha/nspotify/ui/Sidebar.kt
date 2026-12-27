@@ -5,6 +5,15 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.hoverable
 import me.kotwicha.nspotify.Paths
 import java.io.File
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import java.awt.Cursor
 import kotlinx.coroutines.delay
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
@@ -181,7 +190,7 @@ private fun Saved() {
     val grid = rememberLazyGridState()
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
-            GridCells.Fixed(if (LibraryView.list) 1 else 3),
+            if (LibraryView.list) GridCells.Fixed(1) else GridCells.Adaptive(80.dp),
             Modifier.fillMaxSize(),
             state = grid,
             contentPadding = PaddingValues(top = 4.dp, bottom = 12.dp, end = 10.dp),
@@ -197,23 +206,51 @@ private fun Saved() {
     }
 }
 
+private object SidebarWidth {
+    private val file = File(Paths.data, "sidebar-width")
+    var value by mutableStateOf(runCatching { file.readText().toFloat() }.getOrDefault(300f).coerceIn(220f, 560f).dp)
+
+    fun save() = file.writeText(value.value.toString())
+}
+
 @Composable
-fun Sidebar() {
+fun Sidebar(limit: Dp) {
+    val width = SidebarWidth.value.coerceAtMost(limit)
+    val current by rememberUpdatedState(width)
+    val maximum by rememberUpdatedState(limit.coerceAtMost(560.dp))
+    var dragged by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
     val root = Nav.stack.isEmpty()
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.width(300.dp).fillMaxHeight()) {
-        Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            val home = root && Nav.tab == Tab.Home
-            Destination(if (home) R.drawable.ic_home_filled else R.drawable.ic_home, R.string.home, home) { Nav.select(Tab.Home) }
-            Destination(R.drawable.ic_search, R.string.search, root && Nav.tab == Tab.Search) { Nav.select(Tab.Search) }
-            val library = root && Nav.tab == Tab.Library
-            Destination(if (library) R.drawable.ic_library_filled else R.drawable.ic_library, R.string.library, library) {
-                Nav.select(Tab.Library)
+    Box(Modifier.width(width).fillMaxHeight()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.padding(horizontal = 10.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                val home = root && Nav.tab == Tab.Home
+                Destination(if (home) R.drawable.ic_home_filled else R.drawable.ic_home, R.string.home, home) { Nav.select(Tab.Home) }
+                Destination(R.drawable.ic_search, R.string.search, root && Nav.tab == Tab.Search) { Nav.select(Tab.Search) }
+                val library = root && Nav.tab == Tab.Library
+                Destination(if (library) R.drawable.ic_library_filled else R.drawable.ic_library, R.string.library, library) {
+                    Nav.select(Tab.Library)
+                }
+                Destination(R.drawable.ic_download, R.string.downloads, Nav.stack.lastOrNull() == Route.Downloads) {
+                    Nav.show(Route.Downloads)
+                }
+                Spacer(Modifier.height(8.dp))
+                Saved()
             }
-            Destination(R.drawable.ic_download, R.string.downloads, Nav.stack.lastOrNull() == Route.Downloads) {
-                Nav.show(Route.Downloads)
-            }
-            Spacer(Modifier.height(8.dp))
-            Saved()
         }
+        Box(
+            Modifier.align(Alignment.CenterEnd).width(8.dp).fillMaxHeight()
+                .pointerHoverIcon(PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR)))
+                .draggable(
+                    rememberDraggableState {
+                        dragged += with(density) { it.toDp() }
+                        SidebarWidth.value = dragged.coerceIn(220.dp, maximum.coerceAtLeast(220.dp))
+                    },
+                    Orientation.Horizontal,
+                    startDragImmediately = true,
+                    onDragStarted = { dragged = current },
+                    onDragStopped = { SidebarWidth.save() },
+                ),
+        )
     }
 }

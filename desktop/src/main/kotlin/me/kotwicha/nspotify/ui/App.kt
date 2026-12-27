@@ -111,7 +111,7 @@ private fun Main() {
         SideEffect { Screen.narrow = narrow }
         Column(Modifier.fillMaxSize()) {
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                if (!narrow) Sidebar()
+                if (!narrow) Sidebar(limit = this@BoxWithConstraints.maxWidth - 400.dp)
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     Column(Modifier.fillMaxSize()) {
                         TopBar()
