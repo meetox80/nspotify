@@ -38,6 +38,7 @@ import coil3.compose.AsyncImage
 import me.kotwicha.nspotify.Browser
 import me.kotwicha.nspotify.R
 import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.Ublock
 import me.kotwicha.nspotify.text
 
 @Composable
@@ -72,7 +73,7 @@ private fun AccountMenu() {
             val entries = buildList<Triple<Int, Int, () -> Unit>> {
                 add(Triple(R.drawable.ic_settings, R.string.settings) { SettingsScreen.open = true })
                 add(Triple(R.drawable.ic_sleep, R.string.sleep_timer) { Nav.sleep = true })
-                add(Triple(R.drawable.ic_shield, R.string.ublock_settings) { Browser.openUblockSettings() })
+                if (Ublock.available) add(Triple(R.drawable.ic_shield, R.string.ublock_settings) { Browser.openUblockSettings() })
                 add(Triple(R.drawable.ic_web, R.string.web_player) { Spotify.webRequested = true })
                 add(Triple(R.drawable.ic_info, R.string.credits) { about = true })
                 add(Triple(R.drawable.ic_logout, R.string.sign_out) { Browser.signOut() })

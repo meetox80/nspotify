@@ -45,6 +45,6 @@ The screens live in `desktop/`. Everything else is compiled from the Android app
 
 ## Third-party code
 
-[uBlock Origin](https://github.com/gorhill/uBlock) 1.78.2, by Raymond Hill and contributors, is included unmodified under the [GPLv3](app/src/main/assets/ublock/LICENSE.txt).
+[uBlock Origin](https://github.com/gorhill/uBlock), by Raymond Hill and contributors, is downloaded from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/ublock-origin/) on first launch and kept up to date. It is licensed under the [GPLv3](https://github.com/gorhill/uBlock/blob/master/LICENSE.txt).
 
 Offline downloads use the matcher from [spotDL](https://github.com/spotDL/spotify-downloader) ([MIT](app/src/main/python/spotdl/LICENSE)) and run it with [QuickJS-ng](https://github.com/quickjs-ng/quickjs) ([MIT](app/licenses/quickjs-ng-LICENSE)). The bundled [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) wheel is [MIT](app/wheels/rapidfuzz-LICENSE) too.

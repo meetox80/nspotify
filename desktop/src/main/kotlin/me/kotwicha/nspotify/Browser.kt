@@ -35,7 +35,7 @@ object Browser {
     private var address = HOME
     private var silenced = false
     private var started = false
-    private lateinit var folders: List<File>
+    private lateinit var relay: File
 
     @Volatile
     private var firefox: Firefox? = null
@@ -53,7 +53,7 @@ object Browser {
         started = true
         Spotify.attach(extension)
         val bridge = Bridge(::connected, ::received, ::disconnected)
-        folders = listOf(File(Paths.payload, "ublock"), bridge.extension())
+        relay = bridge.extension()
         Runtime.getRuntime().addShutdownHook(Thread { firefox?.stop() })
         launch(headless = true)
         scope.launch {
@@ -80,18 +80,35 @@ object Browser {
             firefox?.stop()
             firefox = null
             SwingUtilities.invokeLater { reset() }
-            runCatching { Firefox(headless, folders) }
+            runCatching {
+                Startup.failure = null
+                Startup.fraction = 0f
+                Startup.stage = Stage.Checking
+                val ublock = Ublock.prepare {
+                    Startup.stage = Stage.Downloading
+                    Startup.fraction = it
+                }
+                Startup.fraction = 0f
+                Startup.stage = Stage.Firefox
+                Firefox(headless, listOfNotNull(ublock, relay)) { Startup.stage = Stage.Extensions }
+            }
                 .onSuccess { next ->
                     firefox = next
+                    Startup.stage = Stage.Spotify
                     SwingUtilities.invokeLater { address = target }
                     if (!headless) next.onExit { SwingUtilities.invokeLater { if (firefox === next) closeWindow() } }
                 }
                 .onFailure { error ->
                     error.printStackTrace()
-                    SwingUtilities.invokeLater { Spotify.error = error.message }
+                    SwingUtilities.invokeLater {
+                        Startup.failure = error.message
+                        Spotify.error = error.message
+                    }
                 }
         }
     }
+
+    fun retry() = launch(headless = !windowOpen)
 
     fun closeWindow() {
         ublockOpen = false
@@ -163,7 +180,11 @@ object Browser {
     }
 
     fun restore() {
-        if (silenced) {
+        if (!Ublock.available) {
+            silenced = false
+            address = HOME
+            retry()
+        } else if (silenced) {
             silenced = false
             load(HOME)
         } else if (Spotify.signedIn != true) {

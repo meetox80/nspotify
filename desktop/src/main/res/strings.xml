@@ -29,4 +29,10 @@
     <string name="bluetooth_pause">Let Bluetooth pause music</string>
     <string name="bluetooth_pause_detail">When headphones disconnect or are taken off</string>
     <string name="playback_settings">Playback</string>
+    <string name="startup_checking">Checking for uBlock Origin updates</string>
+    <string name="startup_downloading">Downloading uBlock Origin</string>
+    <string name="startup_firefox">Starting Firefox</string>
+    <string name="startup_extensions">Installing extensions</string>
+    <string name="startup_spotify">Loading Spotify</string>
+    <string name="startup_account">Signing you in</string>
 </resources>

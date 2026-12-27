@@ -38,7 +38,7 @@ private val PREFERENCES = mapOf<String, Any>(
     "extensions.webextensions.uuids" to """{"uBlock0@raymondhill.net":"$UBLOCK_UUID"}""",
 )
 
-class Firefox(val headless: Boolean, extensions: List<File>) {
+class Firefox(val headless: Boolean, extensions: List<File>, installing: () -> Unit) {
     private val socket = File(Paths.runtime, "debugger.sock")
     private val process: Process
     private var channel: SocketChannel? = null
@@ -60,6 +60,8 @@ class Firefox(val headless: Boolean, extensions: List<File>) {
         builder.environment()["PULSE_PROP_OVERRIDE"] = "application.name=nspotify application.icon_name=nspotify"
         process = builder.start()
         try {
+            connect().also { channel = it }
+            installing()
             install(extensions)
         } catch (error: Exception) {
             stop()
@@ -113,8 +115,7 @@ class Firefox(val headless: Boolean, extensions: List<File>) {
     }
 
     private fun install(extensions: List<File>) {
-        val connection = connect()
-        channel = connection
+        val connection = requireNotNull(channel)
         val input = Channels.newInputStream(connection)
         read(input)
         val root = request(connection, input, JSONObject().put("to", "root").put("type", "getRoot"))

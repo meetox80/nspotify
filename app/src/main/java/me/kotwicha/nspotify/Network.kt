@@ -46,6 +46,7 @@ object Network {
         online = value
         if (value) {
             Offline.stop()
+            Browser.ensureUblock()
             if (Spotify.signedIn != true) Browser.reload()
             Downloads.resume()
         } else {

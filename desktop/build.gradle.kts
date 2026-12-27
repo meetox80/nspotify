@@ -141,7 +141,6 @@ val bundle = tasks.register<Sync>("bundle") {
     from("src/main/res/drawable") { into("drawable") }
     from(icon)
     from(android.dir("assets/bridge")) { into("payload/bridge") }
-    from(android.dir("assets/ublock")) { into("payload/ublock") }
     from(android.dir("python")) {
         into("payload/python")
         exclude("**/__pycache__/**")

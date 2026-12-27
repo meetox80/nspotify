@@ -15,10 +15,11 @@ import org.mozilla.geckoview.GeckoSession.PermissionDelegate
 import org.mozilla.geckoview.GeckoSession.PermissionDelegate.ContentPermission
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebExtension
+import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebRequestError
 
 private const val HOME = "https://open.spotify.com/"
-private const val UBLOCK_URI = "resource://android/assets/ublock/"
+private const val UBLOCK_URL = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
 private const val UBLOCK_ID = "uBlock0@raymondhill.net"
 private const val BRIDGE_URI = "resource://android/assets/bridge/"
 private const val LOGIN = "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F"
@@ -42,6 +43,7 @@ object Browser {
     private lateinit var runtime: GeckoRuntime
     private var ublock: WebExtension? = null
     private var ublockRequested = false
+    private var ublockPending = false
     private val pages = mutableListOf<Page>()
 
     private var visible = false
@@ -66,18 +68,74 @@ object Browser {
         )
         val main = createPage()
         main.session.open(runtime)
-        runtime.webExtensionController.ensureBuiltIn(UBLOCK_URI, UBLOCK_ID).accept(
-            { extension ->
-                ublock = extension
-                extension?.let(::attachTabDelegate)
-                installBridge(main)
-                if (ublockRequested) openUblockSettings()
+        runtime.webExtensionController.promptDelegate = installer
+        runtime.webExtensionController.list().accept(
+            { extensions ->
+                val installed = extensions?.firstOrNull { it.id == UBLOCK_ID && !it.isBuiltIn }
+                if (installed == null) {
+                    installUblock { installBridge(main) }
+                } else {
+                    useUblock(installed)
+                    installBridge(main)
+                    updateUblock(installed)
+                }
             },
             { error ->
-                Log.e("nspotify", "uBlock Origin failed to install", error)
+                Log.e("nspotify", "Extensions failed to load", error)
                 installBridge(main)
             },
         )
+    }
+
+    private fun installUblock(then: () -> Unit) {
+        ublockPending = true
+        runtime.webExtensionController.install(UBLOCK_URL).accept(
+            { extension ->
+                ublockPending = false
+                extension?.let(::useUblock)
+                then()
+            },
+            { error ->
+                ublockPending = false
+                Log.e("nspotify", "uBlock Origin failed to install", error)
+                then()
+            },
+        )
+    }
+
+    private fun updateUblock(installed: WebExtension) {
+        runtime.webExtensionController.update(installed).accept(
+            { extension -> extension?.let(::useUblock) },
+            { error -> Log.e("nspotify", "uBlock Origin failed to update", error) },
+        )
+    }
+
+    private fun useUblock(extension: WebExtension) {
+        ublock = extension
+        attachTabDelegate(extension)
+        if (ublockRequested) openUblockSettings()
+    }
+
+    fun ensureUblock() {
+        if (ublock == null && !ublockPending) installUblock(::reload)
+    }
+
+    private val installer = object : WebExtensionController.PromptDelegate {
+        override fun onInstallPromptRequest(
+            extension: WebExtension,
+            permissions: Array<String>,
+            origins: Array<String>,
+            dataCollectionPermissions: Array<String>,
+        ): GeckoResult<WebExtension.PermissionPromptResponse> =
+            GeckoResult.fromValue(WebExtension.PermissionPromptResponse(extension.id == UBLOCK_ID, false, false))
+
+        override fun onUpdatePrompt(
+            extension: WebExtension,
+            newPermissions: Array<String>,
+            newOrigins: Array<String>,
+            newDataCollectionPermissions: Array<String>,
+        ): GeckoResult<AllowOrDeny> =
+            GeckoResult.fromValue(if (extension.id == UBLOCK_ID) AllowOrDeny.ALLOW else AllowOrDeny.DENY)
     }
 
     private fun installBridge(main: Page) {

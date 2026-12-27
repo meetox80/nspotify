@@ -57,7 +57,7 @@ fun App() {
                 )
                 Spotify.signedIn == true -> Main()
                 Spotify.signedIn == false && form != null -> Welcome(form)
-                else -> Loading()
+                else -> StartupScreen()
             }
         }
         }
