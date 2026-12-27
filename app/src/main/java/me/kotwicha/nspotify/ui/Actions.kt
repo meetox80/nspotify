@@ -1,7 +1,5 @@
 package me.kotwicha.nspotify.ui
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,13 +61,6 @@ fun change(
     val result = call(method, parameters)
     invalidate(*stale)
     done(result)
-}
-
-fun share(context: Context, uri: String) {
-    val parts = uri.split(":")
-    val link = "https://open.spotify.com/${parts[parts.size - 2]}/${parts.last()}"
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link)
-    context.startActivity(Intent.createChooser(send, null))
 }
 
 fun downloadAll(uri: String) = Spotify.launch {

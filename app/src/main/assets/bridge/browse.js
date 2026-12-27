@@ -197,6 +197,11 @@ Object.assign(methods, {
       list.splice(position(list, uri, uid), 1);
       return list;
     }),
+  unqueueMany: ({ items }) =>
+    setQueue((list) => {
+      items.forEach(({ uri, uid }) => list.splice(position(list, uri, uid), 1));
+      return list;
+    }),
   playNext: ({ uri, uid }) =>
     setQueue((list) => {
       const [track] = list.splice(position(list, uri, uid), 1);

@@ -29,6 +29,18 @@ Then run:
 
 The APKs end up in `app/build/outputs/apk/`, one for `arm64-v8a` and one for `x86_64`. Release builds are signed with the debug key.
 
+## Linux
+
+You need Firefox, mpv, PipeWire with `pactl`, Python 3, `gsettings` and JDK 21 or newer. Then run:
+
+```sh
+desktop/install.sh
+```
+
+This installs nspotify for your user and adds it to your app launcher. Spotify runs in a hidden Firefox with its own profile in `~/.local/share/nspotify`, so your normal Firefox is left alone. A Firefox window opens only for a captcha, the web player or the uBlock Origin settings.
+
+The screens live in `desktop/`. Everything else is compiled from the Android app's sources.
+
 ## Third-party code
 
 [uBlock Origin](https://github.com/gorhill/uBlock) 1.78.2, by Raymond Hill and contributors, is included unmodified under the [GPLv3](app/src/main/assets/ublock/LICENSE.txt).

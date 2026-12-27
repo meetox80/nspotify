@@ -361,6 +361,8 @@ const artist = async (uri) => {
     full: head.full,
     context: uri,
     saved: await isSaved(uri),
+    verified: Boolean(found.profile && found.profile.verified),
+    biography: plain((found.profile && found.profile.biography && found.profile.biography.text) || ""),
     tracks,
     total: tracks.length,
     next: tracks.length,
