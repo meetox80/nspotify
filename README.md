@@ -39,6 +39,8 @@ desktop/install.sh
 
 This installs nspotify for your user and adds it to your app launcher. Spotify runs in a hidden Firefox with its own profile in `~/.local/share/nspotify`, so your normal Firefox is left alone. A Firefox window opens only for a captcha, the web player or the uBlock Origin settings.
 
+With [gnomelyrics](https://github.com/meetox80/gnomelyrics) installed, the song and its synced lyrics show in the GNOME top bar. Its Chromium extension isn't needed for nspotify.
+
 The screens live in `desktop/`. Everything else is compiled from the Android app's sources.
 
 ## Third-party code

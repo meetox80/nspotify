@@ -47,8 +47,13 @@ object Playback {
             }
         }
         scope.launch {
-            snapshotFlow { Spotify.player }.collect { if (local == null) mpris?.publish(remote(it)) }
+            snapshotFlow { Spotify.player }.collect { if (local == null) publish(remote(it)) }
         }
+    }
+
+    private fun publish(info: NowPlayingInfo?) {
+        mpris?.publish(info)
+        GnomeLyrics.publish(info)
     }
 
     private fun main(action: () -> Unit) = SwingUtilities.invokeLater(action)
@@ -79,6 +84,7 @@ object Playback {
             withTimeoutOrNull(CLOSING) {
                 snapshotFlow { Spotify.player }.first { it == null || !it.local || !it.playing }
             }
+            GnomeLyrics.close()
             done()
         }
     }
@@ -112,12 +118,12 @@ object Playback {
             playing,
         )
         local = next
-        mpris?.publish(next)
+        publish(next)
     }
 
     fun endLocal() {
         if (local == null) return
         local = null
-        mpris?.publish(remote(Spotify.player))
+        publish(remote(Spotify.player))
     }
 }
