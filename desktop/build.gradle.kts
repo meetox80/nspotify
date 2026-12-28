@@ -1,5 +1,3 @@
-import java.net.URI
-import java.security.MessageDigest
 import javax.xml.parsers.DocumentBuilderFactory
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.w3c.dom.Element
@@ -11,6 +9,7 @@ plugins {
 }
 
 apply(from = "../gradle/spotdl/spotdl.gradle.kts")
+apply(from = "../gradle/quickjs/quickjs.gradle.kts")
 
 val android = layout.projectDirectory.dir("../app/src/main")
 val generatedKotlin = layout.buildDirectory.dir("generated/kotlin")
@@ -85,23 +84,6 @@ val generate = tasks.register("generate") {
     }
 }
 
-val quickjsVersion = "0.12.0"
-val quickjsSha256 = "30fbd0b6434b03d2955cfacf7715a15793ae5fb39a115090e042285f5b07a421"
-
-val quickjs = tasks.register("quickjs") {
-    val target = layout.buildDirectory.file("quickjs/libqjs.so")
-    val version = quickjsVersion
-    val expected = quickjsSha256
-    inputs.property("sha256", expected)
-    inputs.property("version", version)
-    outputs.file(target)
-    doLast {
-        val bytes = URI("https://github.com/quickjs-ng/quickjs/releases/download/v$version/qjs-linux-x86_64").toURL().readBytes()
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-        check(digest == expected) { "quickjs-ng $version has an unexpected checksum: $digest" }
-        target.get().asFile.writeBytes(bytes)
-    }
-}
 
 val icon = tasks.register("icon") {
     val drawable = android.file("res/drawable/ic_launcher_foreground.xml").asFile
@@ -138,7 +120,7 @@ val icon = tasks.register("icon") {
 }
 
 val bundle = tasks.register<Sync>("bundle") {
-    dependsOn("spotdl")
+    dependsOn("spotdl", "quickjs")
     into(generatedResources)
     from(android.dir("res/drawable")) { into("drawable") }
     from("src/main/res/drawable") { into("drawable") }
@@ -155,7 +137,7 @@ val bundle = tasks.register<Sync>("bundle") {
         into("payload/python")
         exclude("**/__pycache__/**")
     }
-    from(quickjs) {
+    from(layout.buildDirectory.dir("generated/quickjs/desktop")) {
         into("payload")
     }
     doLast {

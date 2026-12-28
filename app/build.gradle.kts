@@ -5,6 +5,7 @@ plugins {
 }
 
 apply(from = "../gradle/spotdl/spotdl.gradle.kts")
+apply(from = "../gradle/quickjs/quickjs.gradle.kts")
 
 android {
     namespace = "me.kotwicha.nspotify"
@@ -52,6 +53,12 @@ android {
         }
     }
 
+    sourceSets {
+        getByName("main") {
+            jniLibs.srcDir(layout.buildDirectory.dir("generated/quickjs/android").get().asFile)
+        }
+    }
+
     androidResources {
         ignoreAssetsPattern = "!.git:!.DS_Store:!*~"
     }
@@ -91,7 +98,7 @@ chaquopy {
 }
 
 tasks.configureEach {
-    if (name.startsWith("merge") && name.endsWith("PythonSources")) dependsOn("spotdl")
+    if (name.startsWith("merge") && (name.endsWith("PythonSources") || name.endsWith("JniLibFolders"))) dependsOn("spotdl", "quickjs")
 }
 
 dependencies {
