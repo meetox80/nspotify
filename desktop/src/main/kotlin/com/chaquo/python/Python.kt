@@ -34,7 +34,8 @@ class PyModule(private val name: String) {
             var done = false
             process.inputStream.bufferedReader().forEachLine { line ->
                 val message = JSONObject(line)
-                if (message.has("progress")) listener.progress(message.getDouble("progress"))
+                if (message.has("downloaded")) listener.progress(message.getLong("downloaded"), message.getLong("total"))
+                if (message.has("log")) listener.log(message.getString("log"))
                 if (message.has("error")) failure = message.getString("error")
                 if (message.has("done")) done = true
             }

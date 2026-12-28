@@ -329,6 +329,9 @@ fun HomeScreen(bottom: PaddingValues) {
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = bottom) {
         item {
             ScreenTitle(value.optString("title")) {
+                IconButton(onClick = { Nav.show(Route.Downloads) }) {
+                    Icon(painterResource(R.drawable.ic_download), stringResource(R.string.downloads))
+                }
                 IconButton(onClick = { Nav.show(Route.Releases) }) {
                     Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.whats_new))
                 }

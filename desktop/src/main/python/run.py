@@ -13,8 +13,11 @@ def send(message):
 
 
 class Listener:
-    def progress(self, fraction):
-        send({"progress": fraction})
+    def progress(self, downloaded, total):
+        send({"downloaded": downloaded, "total": total})
+
+    def log(self, message):
+        send({"log": message})
 
     def cancelled(self):
         return False

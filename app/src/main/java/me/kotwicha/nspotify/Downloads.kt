@@ -21,24 +21,46 @@ import org.json.JSONObject
 
 enum class DownloadState { Queued, Active, Done, Failed }
 
+enum class DownloadEventKind { Queued, Started, Finished, Failed, Cancelled, Removed, Waiting, Note }
+
 data class Download(
     val item: Item,
     val state: DownloadState,
     val progress: Float = 0f,
+    val bytes: Long = 0L,
+    val total: Long = 0L,
+    val speed: Long = 0L,
 )
 
+data class DownloadEvent(
+    val time: Long,
+    val title: String,
+    val kind: DownloadEventKind,
+    val bytes: Long = 0L,
+    val reason: String = "",
+)
+
+private class Sample(val time: Long, val bytes: Long, val speed: Long)
+
+private const val LOG_LIMIT = 500
+private const val SAMPLE_MILLIS = 500L
+
 class DownloadListener(private val uri: String) {
-    fun progress(fraction: Double) = Downloads.progress(uri, fraction.toFloat())
+    fun progress(downloaded: Long, total: Long) = Downloads.progress(uri, downloaded, total)
 
     fun cancelled(): Boolean = Downloads.isCancelled(uri)
+
+    fun log(message: String) = Downloads.note(uri, message)
 }
 
 @SuppressLint("StaticFieldLeak")
 object Downloads {
     val entries = mutableStateListOf<Download>()
+    val log = mutableStateListOf<DownloadEvent>()
     private var context: Context? = null
     private val scope = MainScope()
     private val main = Handler(Looper.getMainLooper())
+    private val samples = HashMap<String, Sample>()
     private var working = false
 
     @Volatile
@@ -84,8 +106,10 @@ object Downloads {
             val entry = Download(item.copy(image = item.image ?: image), DownloadState.Queued)
             if (index < 0) {
                 entries.add(entry)
+                record(item, DownloadEventKind.Queued)
             } else if (entries[index].state == DownloadState.Failed) {
                 entries[index] = entry
+                record(item, DownloadEventKind.Queued)
             }
         }
         save()
@@ -94,8 +118,10 @@ object Downloads {
 
     fun remove(uri: String) {
         val entry = find(uri) ?: return
-        if (entry.state == DownloadState.Active) cancelled = uri
+        val active = entry.state == DownloadState.Active
+        if (active) cancelled = uri
         entries.remove(entry)
+        record(entry.item, if (active) DownloadEventKind.Cancelled else DownloadEventKind.Removed)
         Offline.removed(uri)
         delete(entry.item)
         save()
@@ -122,21 +148,40 @@ object Downloads {
 
     fun isCancelled(uri: String) = cancelled == uri
 
-    fun progress(uri: String, fraction: Float) {
-        if (cancelled == uri) throw IOException("Cancelled")
+    fun note(uri: String, message: String) {
         main.post {
             val entry = find(uri) ?: return@post
-            if (entry.state != DownloadState.Active || fraction - entry.progress < 0.02f) return@post
-            replace(uri) { it.copy(progress = fraction) }
-            service?.update()
+            record(entry.item, DownloadEventKind.Note, reason = message)
+        }
+    }
+
+    fun progress(uri: String, downloaded: Long, total: Long) {
+        if (cancelled == uri) throw IOException("Cancelled")
+        val now = System.currentTimeMillis()
+        main.post {
+            val entry = find(uri) ?: return@post
+            if (entry.state != DownloadState.Active) return@post
+            val last = samples[uri] ?: Sample(now, 0L, 0L)
+            val sample = if (now - last.time >= SAMPLE_MILLIS) {
+                Sample(now, downloaded, (downloaded - last.bytes) * 1000 / (now - last.time))
+            } else {
+                last
+            }
+            samples[uri] = sample
+            val fraction = if (total > 0) (downloaded.toFloat() / total).coerceIn(0f, 1f) else 0f
+            replace(uri) { it.copy(progress = fraction, bytes = downloaded, total = total, speed = sample.speed) }
+            if (fraction - entry.progress >= 0.02f || fraction >= 1f) service?.update()
         }
     }
 
     private suspend fun run(item: Item) {
         cancelled = null
-        replace(item.uri) { it.copy(state = DownloadState.Active, progress = 0f) }
+        replace(item.uri) { it.copy(state = DownloadState.Active, progress = 0f, bytes = 0L, total = 0L, speed = 0L) }
+        samples[item.uri] = Sample(System.currentTimeMillis(), 0L, 0L)
+        record(item, DownloadEventKind.Started)
         service?.update()
         val result = withContext(Dispatchers.IO) { runCatching { fetch(item) } }
+        samples.remove(item.uri)
         result.onFailure { Log.w("nspotify", "Download failed: ${item.title}", it) }
         if (find(item.uri) == null) {
             delete(item)
@@ -148,7 +193,12 @@ object Downloads {
                 Network.online -> DownloadState.Failed
                 else -> DownloadState.Queued
             }
-            it.copy(state = state, progress = 0f)
+            it.copy(state = state, progress = 0f, speed = 0L)
+        }
+        when {
+            result.isSuccess -> record(item, DownloadEventKind.Finished, bytes = audio(item).length())
+            Network.online -> record(item, DownloadEventKind.Failed, reason = result.exceptionOrNull()?.message.orEmpty())
+            else -> record(item, DownloadEventKind.Waiting)
         }
         save()
     }
@@ -179,6 +229,11 @@ object Downloads {
                 Log.w("nspotify", "No cover for ${item.title}", it)
             }
         }
+    }
+
+    private fun record(item: Item, kind: DownloadEventKind, bytes: Long = 0L, reason: String = "") {
+        log.add(0, DownloadEvent(System.currentTimeMillis(), item.title, kind, bytes, reason))
+        if (log.size > LOG_LIMIT) log.removeAt(log.lastIndex)
     }
 
     private fun replace(uri: String, change: (Download) -> Download) {
