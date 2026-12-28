@@ -218,6 +218,7 @@ kotlin {
 compose.desktop {
     application {
         mainClass = "me.kotwicha.nspotify.MainKt"
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
         nativeDistributions {
             targetFormats(TargetFormat.AppImage)
             packageName = "nspotify"

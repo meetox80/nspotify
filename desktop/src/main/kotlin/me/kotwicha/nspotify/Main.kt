@@ -97,6 +97,7 @@ fun main(arguments: Array<String>) {
         Instance.forward(link)
         return
     }
+    Windowing.prepare()
     Paths.prepare()
     Desktop.start()
     Images.setup()
