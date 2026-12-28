@@ -602,6 +602,8 @@ const command = async (body) => {
   return deliver(from, from, body);
 };
 
+const origins = { album: "album", playlist: "playlist", artist: "artist", show: "show", episode: "episode" };
+
 const play = async ({ context, track = null, uid = null, shuffle = null }) => {
   const options = {};
   if (track) options.skip_to = uid ? { track_uri: track, track_uid: uid } : { track_uri: track };
@@ -609,7 +611,7 @@ const play = async ({ context, track = null, uid = null, shuffle = null }) => {
   await command({
     endpoint: "play",
     context: { uri: context, url: `context://${context}` },
-    play_origin: { feature_identifier: "harmony" },
+    play_origin: { feature_identifier: origins[context.split(":")[1]] || "harmony", view_uri: context },
     options,
   });
 };
