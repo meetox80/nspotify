@@ -164,7 +164,7 @@ fun TopBar() {
             )
         }
         FilledTonalIconButton(onClick = { Nav.show(Route.Downloads) }, modifier = Modifier.size(44.dp)) {
-            Icon(painterResource(R.drawable.ic_download), stringResource(R.string.downloads))
+            DownloadIcon()
         }
         FilledTonalIconButton(onClick = { Nav.show(Route.Releases) }, modifier = Modifier.size(44.dp)) {
             Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.whats_new))

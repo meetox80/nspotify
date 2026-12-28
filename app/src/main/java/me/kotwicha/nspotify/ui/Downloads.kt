@@ -2,6 +2,7 @@ package me.kotwicha.nspotify.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
@@ -62,6 +65,28 @@ private fun formatSize(bytes: Long): String = when {
 }
 
 private fun formatTime(time: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(time))
+
+@Composable
+fun DownloadIcon() {
+    val active = Downloads.entries.filter { it.state == DownloadState.Active }
+    val sized = active.filter { it.total > 0 }
+    val total = sized.sumOf { it.total }
+    val done = sized.sumOf { it.bytes }
+    Box(contentAlignment = Alignment.Center) {
+        if (active.isNotEmpty()) {
+            if (sized.isEmpty()) {
+                CircularProgressIndicator(modifier = Modifier.size(36.dp), strokeWidth = 3.dp)
+            } else {
+                CircularProgressIndicator(
+                    progress = { done.toFloat() / total },
+                    modifier = Modifier.size(36.dp),
+                    strokeWidth = 3.dp,
+                )
+            }
+        }
+        Icon(painterResource(R.drawable.ic_download), stringResource(R.string.downloads))
+    }
+}
 
 @Composable
 private fun DownloadRow(entry: Download, current: Boolean, onClick: () -> Unit) {
@@ -149,12 +174,24 @@ private fun stream(item: Item) {
 
 @Composable
 private fun ColumnScope.QueueTab(bottom: PaddingValues) {
+    val queued = Downloads.entries.filter { it.state != DownloadState.Done }
     if (Downloads.entries.isEmpty()) {
         EmptyState(R.drawable.ic_download, stringResource(R.string.downloads_empty), Modifier.weight(1f))
     } else {
         LazyColumn(Modifier.weight(1f), contentPadding = bottom) {
             item { Summary() }
-            items(Downloads.entries, key = { it.item.uri }) { entry ->
+            if (queued.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.download_queue_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.muted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    )
+                }
+            }
+            items(queued, key = { it.item.uri }) { entry ->
                 DownloadRow(entry, Spotify.player?.track?.uri == entry.item.uri) {
                     if (entry.state == DownloadState.Failed) Downloads.add(listOf(entry.item)) else stream(entry.item)
                 }

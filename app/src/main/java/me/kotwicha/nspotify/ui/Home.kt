@@ -330,7 +330,7 @@ fun HomeScreen(bottom: PaddingValues) {
         item {
             ScreenTitle(value.optString("title")) {
                 IconButton(onClick = { Nav.show(Route.Downloads) }) {
-                    Icon(painterResource(R.drawable.ic_download), stringResource(R.string.downloads))
+                    DownloadIcon()
                 }
                 IconButton(onClick = { Nav.show(Route.Releases) }) {
                     Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.whats_new))
