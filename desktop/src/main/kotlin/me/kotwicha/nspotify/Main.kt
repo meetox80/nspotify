@@ -35,10 +35,13 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import java.awt.Dimension
+import java.awt.KeyboardFocusManager
+import java.awt.event.KeyEvent
 import java.net.URI
 import me.kotwicha.nspotify.ui.App
 import me.kotwicha.nspotify.ui.Nav
 import me.kotwicha.nspotify.ui.Panel
+import me.kotwicha.nspotify.ui.SettingsScreen
 import org.jetbrains.compose.resources.decodeToSvgPainter
 
 private val LINKABLE = setOf("track", "album", "artist", "playlist", "show", "episode")
@@ -56,8 +59,24 @@ private fun back() {
     when {
         Browser.windowOpen -> Unit
         Nav.picture != null -> Nav.picture = null
+        SettingsScreen.open -> SettingsScreen.open = false
+        Nav.menu != null -> Nav.menu = null
+        Nav.collection != null -> Nav.collection = null
+        Nav.picker != null -> Nav.picker = null
+        Nav.editor != null -> Nav.editor = null
+        Nav.credits != null -> Nav.credits = null
+        Nav.devices -> Nav.devices = false
+        Nav.sleep -> Nav.sleep = false
         Panel.side != null -> Panel.side = null
         else -> Nav.back()
+    }
+}
+
+private fun escapeClosesOverlays() {
+    KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher { event ->
+        val escape = event.id == KeyEvent.KEY_PRESSED && event.keyCode == KeyEvent.VK_ESCAPE
+        if (escape) back()
+        escape
     }
 }
 
@@ -85,6 +104,7 @@ fun main(arguments: Array<String>) {
     Equalizer.start()
     Mixer.start()
     val icon = Thread.currentThread().contextClassLoader.getResourceAsStream("icon.svg")!!.use { it.readBytes() }
+    escapeClosesOverlays()
 
     application {
         val state = rememberWindowState(size = DpSize(1320.dp, 860.dp))
@@ -122,7 +142,7 @@ fun main(arguments: Array<String>) {
             onKeyEvent = { event ->
                 val pressed = event.type == KeyEventType.KeyDown
                 if (pressed && event.key == Key.Delete && unqueueSelected()) return@Window true
-                val backward = event.key == Key.Escape || (event.isAltPressed && event.key == Key.DirectionLeft)
+                val backward = event.isAltPressed && event.key == Key.DirectionLeft
                 if (pressed && backward) back()
                 pressed && backward
             },
