@@ -99,14 +99,18 @@ private fun SheetHeader(image: String?, title: String, subtitle: String, liked: 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChoiceSheet(onDismiss: () -> Unit, header: @Composable () -> Unit, choices: List<Choice>) {
+private fun ChoiceSheet(onDismiss: () -> Unit, header: @Composable () -> Unit, choices: List<Choice>, pending: Loaded? = null) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         header()
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            choices.forEachIndexed { index, choice ->
-                SheetAction(choice.icon, choice.label, index, choices.size, choice.action)
+        if (pending != null) {
+            Column(Modifier.height(320.dp)) { Loading(pending.error, pending.retry) }
+        } else {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                choices.forEachIndexed { index, choice ->
+                    SheetAction(choice.icon, choice.label, index, choices.size, choice.action)
+                }
+                Spacer(Modifier.height(24.dp).navigationBarsPadding())
             }
-            Spacer(Modifier.height(24.dp).navigationBarsPadding())
         }
     }
 }
@@ -223,18 +227,29 @@ fun CollectionSheet() {
     }
     val playlist = target.type == "playlist"
     val artist = target.type == "artist"
+    val owned = playlist && target.owned
+    val loaded = if (owned) load("playlistState", params("uri" to target.uri, "name" to target.title)) else null
+    val state = loaded?.value
+    val pending = loaded?.takeIf { state == null }
+    val isPrivate = state?.optBoolean("private")
+    val isPublished = state?.optBoolean("published") == true
+    val pinned = target.pinned ?: state?.takeUnless { it.isNull("pinned") }?.optBoolean("pinned")
     val saveLabel = stringResource(
         when {
             artist -> if (target.saved) R.string.unfollow else R.string.follow
             else -> if (target.saved) R.string.remove_like else R.string.like
         },
     )
-    val pinLabel = stringResource(if (target.pinned == true) R.string.unpin else R.string.pin)
+    val pinLabel = stringResource(if (pinned == true) R.string.unpin else R.string.pin)
     val editLabel = stringResource(R.string.edit_details)
     val deleteLabel = stringResource(R.string.delete_playlist)
     val addAllLabel = stringResource(R.string.add_to_playlist)
     val radioLabel = stringResource(R.string.start_radio)
     val shareLabel = stringResource(R.string.share)
+    val makePublicLabel = stringResource(R.string.make_public)
+    val makePrivateLabel = stringResource(R.string.make_private)
+    val addToProfileLabel = stringResource(R.string.add_to_profile)
+    val removeFromProfileLabel = stringResource(R.string.remove_from_profile)
     var confirm by remember(target) { mutableStateOf(false) }
     val downloadLabel = stringResource(R.string.download)
 
@@ -245,17 +260,40 @@ fun CollectionSheet() {
                 close()
             })
         }
-        if (target.pinned != null && target.type != "collection") {
+        if (pinned != null && target.type != "collection") {
             add(Choice(R.drawable.ic_pin, pinLabel) {
-                change("pin", params("uri" to target.uri, "on" to (target.pinned != true)), "library")
+                change("pin", params("uri" to target.uri, "on" to (pinned != true)), "library", "playlistState")
                 close()
             })
         }
-        if (playlist && target.owned) {
+        if (owned) {
             add(Choice(R.drawable.ic_edit, editLabel) {
-                Nav.editor = Editor(target.uri, target.title, target.description)
+                if (target.description.isNotEmpty()) {
+                    Nav.editor = Editor(target.uri, target.title, target.description)
+                } else {
+                    Spotify.launch {
+                        val details = call("playlistDescription", params("uri" to target.uri))
+                        Nav.editor = Editor(target.uri, target.title, details.optString("description"))
+                    }
+                }
                 close()
             })
+        }
+        if (owned && isPrivate != null) {
+            val visibilityIcon = if (isPrivate) R.drawable.ic_visibility else R.drawable.ic_lock
+            val visibilityLabel = if (isPrivate) makePublicLabel else makePrivateLabel
+            add(Choice(visibilityIcon, visibilityLabel) {
+                change("setPrivate", params("uri" to target.uri, "on" to !isPrivate), "playlistState", "open", "library")
+                close()
+            })
+            if (!isPrivate || isPublished) {
+                add(Choice(R.drawable.ic_person, if (isPublished) removeFromProfileLabel else addToProfileLabel) {
+                    change("setPublished", params("uri" to target.uri, "on" to !isPublished), "playlistState", "open", "library")
+                    close()
+                })
+            }
+        }
+        if (owned) {
             add(Choice(R.drawable.ic_delete, deleteLabel) { confirm = true })
         }
         if (target.type == "playlist" || target.type == "album" || target.type == "collection") {
@@ -283,7 +321,7 @@ fun CollectionSheet() {
             })
         }
     }
-    ChoiceSheet(::close, { SheetHeader(target.image, target.title, "", target.type == "collection") }, choices)
+    ChoiceSheet(::close, { SheetHeader(target.image, target.title, "", target.type == "collection") }, choices, pending)
 
     if (confirm) {
         AlertDialog(

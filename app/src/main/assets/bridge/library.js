@@ -25,12 +25,12 @@ const changeRootlist = async (op) =>
 const changePlaylist = async (uri, op) =>
   api(`${await spotifyHost()}/playlist/v2/playlist/${uri.split(":").pop()}/changes`, listChanges([op]));
 
-const hasPlaylist = async (uri) => {
+const findInLibrary = async (uri, text = "") => {
   for (let offset = 0, total = 1; offset < total; offset += 200) {
     const data = await query("libraryV3", {
       filters: ["Playlists"],
       order: null,
-      textFilter: "",
+      textFilter: text,
       features: ["LIKED_SONGS", "YOUR_EPISODES_V2"],
       limit: 200,
       offset,
@@ -40,10 +40,65 @@ const hasPlaylist = async (uri) => {
       includeFoldersWhenFlattening: false,
     });
     const found = data.me.libraryV3;
-    if (entities(found.items).some((item) => item.uri === uri)) return true;
+    const match = (found.items || []).find((entry) => {
+      const item = entity(entry);
+      return item && item.uri === uri;
+    });
+    if (match) return match;
     total = found.totalCount;
   }
-  return false;
+  return null;
+};
+
+const hasPlaylist = async (uri) => Boolean(await findInLibrary(uri));
+
+const rootlistEntry = async (uri) => {
+  const found = await api(
+    `${await spotifyHost()}/playlist/v2/user/${encodeURIComponent(await me())}/rootlist?decorate=revision,length,attributes,timestamp,owner,capabilities&bustCache=${Date.now()}`,
+    undefined,
+    "GET",
+  );
+  return ((found.contents && found.contents.items) || []).find((item) => item.uri === uri) || null;
+};
+
+const isOnProfile = (entry) => Boolean(entry && entry.attributes && entry.attributes.public);
+
+const setProfilePublished = async (uri, on) => {
+  if (isOnProfile(await rootlistEntry(uri)) === on) return;
+  await changeRootlist({
+    kind: "UPDATE_ITEM_ATTRIBUTES",
+    updateItemAttributes: {
+      newAttributes: { values: { public: on, formatAttributes: [], availableSignals: [] }, noValue: [] },
+      item: { uri },
+    },
+  });
+};
+
+const permissionPath = async (uri) => `${await spotifyHost()}/playlist-permission/v1/playlist/${uri.split(":").pop()}/permission/base`;
+
+const setPrivacy = async (uri, on) => {
+  if (on) await setProfilePublished(uri, false);
+  const path = await permissionPath(uri);
+  const current = await api(path, undefined, "GET");
+  await api(path, { ...current, permissionLevel: on ? "BLOCKED" : "VIEWER" });
+};
+
+const libraryEntry = async (uri, name) => {
+  const narrowed = name ? await findInLibrary(uri, name) : null;
+  return narrowed || findInLibrary(uri);
+};
+
+const playlistState = async (uri, name) => {
+  const [permission, entry, library] = await Promise.all([
+    permissionPath(uri).then((path) => api(path, undefined, "GET")),
+    rootlistEntry(uri),
+    libraryEntry(uri, name),
+  ]);
+  return {
+    private: !["VIEWER", "CONTRIBUTOR"].includes(permission.permissionLevel),
+    published: isOnProfile(entry),
+    pinned: library ? Boolean(library.pinned) : null,
+  };
 };
 
 const savePlaylist = async (uri, on) => {
@@ -100,6 +155,20 @@ Object.assign(methods, {
   pin: async ({ uri, on }) => {
     await query(on ? "pinLibraryItem" : "unpinLibraryItem", { pinnableItemUri: uri });
   },
+  playlistState: ({ uri, name }) => playlistState(uri, name),
+  playlistDescription: async ({ uri }) => {
+    const data = await query("fetchPlaylist", {
+      uri,
+      offset: 0,
+      limit: 1,
+      enableWatchFeedEntrypoint: false,
+      includeEpisodeContentRatingsV2: false,
+    });
+    const found = data.playlistV2;
+    return { description: found.description ? plain(found.description) : "" };
+  },
+  setPrivate: ({ uri, on }) => setPrivacy(uri, on),
+  setPublished: ({ uri, on }) => setProfilePublished(uri, on),
 });
 
 const topContent = async () => {
@@ -126,9 +195,41 @@ const named = (list) =>
   (list || [])
     .map((entry) => {
       const face = picture(entry.image_url);
-      return entity({ uri: entry.uri, name: entry.name, images: { items: [{ sources: face ? [{ url: face }] : [] }] } });
+      const url = face && face.startsWith("https://") ? face : null;
+      return entity({ uri: entry.uri, name: entry.name, images: { items: [{ sources: url ? [{ url }] : [] }] } });
     })
     .filter(Boolean);
+
+const coverOf = async (uri) => {
+  const data = await query("fetchPlaylist", {
+    uri,
+    offset: 0,
+    limit: 1,
+    enableWatchFeedEntrypoint: false,
+    includeEpisodeContentRatingsV2: false,
+  });
+  const head = entity({ ...data.playlistV2, uri });
+  return head ? head.image : null;
+};
+
+const withCovers = async (items) => {
+  const covered = [];
+  for (let index = 0; index < items.length; index += 8) {
+    const batch = await Promise.all(
+      items.slice(index, index + 8).map(async (item) => {
+        if (item.image) return item;
+        try {
+          return { ...item, image: await coverOf(item.uri) };
+        } catch (error) {
+          console.warn("cover", error);
+          return item;
+        }
+      }),
+    );
+    covered.push(...batch);
+  }
+  return covered;
+};
 
 const connections = async ({ uri, kind }) => {
   const name = uri.split(":")[2];
@@ -169,7 +270,7 @@ const person = async (uri) => {
     next: top.tracks.length,
     sections: [
       section("Top artists this month", top.artists),
-      section("Public playlists", named(found.public_playlists)),
+      section("Public playlists", (await withCovers(named(found.public_playlists))).map((item) => ({ ...item, owned: own }))),
       section("Recently played artists", named(found.recently_played_artists)),
     ].filter((s) => s.items.length),
   };

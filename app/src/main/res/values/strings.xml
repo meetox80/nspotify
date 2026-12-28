@@ -52,6 +52,10 @@
     <string name="unfollow">Unfollow</string>
     <string name="pin">Pin in your library</string>
     <string name="unpin">Unpin</string>
+    <string name="make_public">Make public</string>
+    <string name="make_private">Make private</string>
+    <string name="add_to_profile">Add to profile</string>
+    <string name="remove_from_profile">Remove from profile</string>
     <string name="edit_details">Edit details</string>
     <string name="delete_playlist">Delete playlist</string>
     <string name="delete_playlist_question">Delete %1$s from your library?</string>
