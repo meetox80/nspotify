@@ -217,7 +217,7 @@ object Downloads {
             (item.duration / 1000).toInt(),
             item.explicit,
             partial.path,
-            File(app.applicationInfo.nativeLibraryDir, "libqjs.so").path,
+            app.applicationInfo.nativeLibraryDir,
             DownloadListener(item.uri),
         )
         if (!partial.renameTo(target)) throw IOException("Could not save ${target.name}")

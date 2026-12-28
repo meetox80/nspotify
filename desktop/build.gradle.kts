@@ -10,6 +10,7 @@ plugins {
 
 apply(from = "../gradle/spotdl/spotdl.gradle.kts")
 apply(from = "../gradle/quickjs/quickjs.gradle.kts")
+apply(from = "../gradle/deno/deno.gradle.kts")
 
 val android = layout.projectDirectory.dir("../app/src/main")
 val generatedKotlin = layout.buildDirectory.dir("generated/kotlin")
@@ -120,7 +121,7 @@ val icon = tasks.register("icon") {
 }
 
 val bundle = tasks.register<Sync>("bundle") {
-    dependsOn("spotdl", "quickjs")
+    dependsOn("spotdl", "quickjs", "deno")
     into(generatedResources)
     from(android.dir("res/drawable")) { into("drawable") }
     from("src/main/res/drawable") { into("drawable") }
@@ -136,6 +137,9 @@ val bundle = tasks.register<Sync>("bundle") {
     from("src/main/python") {
         into("payload/python")
         exclude("**/__pycache__/**")
+    }
+    from(layout.buildDirectory.dir("generated/deno")) {
+        into("payload")
     }
     from(layout.buildDirectory.dir("generated/quickjs/desktop")) {
         into("payload")

@@ -42,7 +42,14 @@ class Log:
         self.listener.log("Error: " + message)
 
 
-def fetch(title, artists, album, seconds, explicit, target, runtime, listener):
+def js_runtimes(directory):
+    deno = os.path.join(directory, "deno")
+    if os.path.isfile(deno):
+        return {"deno": {"path": deno}}
+    return {"quickjs": {"path": os.path.join(directory, "libqjs.so")}}
+
+
+def fetch(title, artists, album, seconds, explicit, target, runtimes, listener):
     names = json.loads(artists)
     song = Song.from_missing_data(
         name=title,
@@ -70,7 +77,7 @@ def fetch(title, artists, album, seconds, explicit, target, runtime, listener):
         "cachedir": False,
         "logger": Log(listener),
         "progress_hooks": [progress],
-        "js_runtimes": {"quickjs": {"path": runtime}},
+        "js_runtimes": js_runtimes(runtimes),
     }
     matcher = Matcher()
     failure = LookupError("No match on YouTube Music")

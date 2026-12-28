@@ -36,6 +36,6 @@ object Paths {
             target.parentFile.mkdirs()
             resource("payload/$name").use { input -> target.outputStream().use(input::copyTo) }
         }
-        File(payload, "libqjs.so").setExecutable(true)
+        listOf("libqjs.so", "deno").forEach { File(payload, it).setExecutable(true) }
     }
 }
