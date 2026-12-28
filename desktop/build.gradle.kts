@@ -83,8 +83,8 @@ val generate = tasks.register("generate") {
     }
 }
 
-val quickjsVersion = "0.11.0"
-val quickjsSha256 = "b7c5d411b6ab47efefbba175ec41a2ab5f2c6a744e735f7cd61a28365c95174d"
+val quickjsVersion = "0.12.0"
+val quickjsSha256 = "30fbd0b6434b03d2955cfacf7715a15793ae5fb39a115090e042285f5b07a421"
 
 val quickjs = tasks.register("quickjs") {
     val target = layout.buildDirectory.file("quickjs/libqjs.so")
