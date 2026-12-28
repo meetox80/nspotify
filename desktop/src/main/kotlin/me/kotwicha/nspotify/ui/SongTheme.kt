@@ -1,7 +1,6 @@
 package me.kotwicha.nspotify.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LocalContentColor
@@ -42,7 +41,7 @@ fun SongTheme(url: String?, content: @Composable () -> Unit) {
         seed = withContext(Dispatchers.Default) { result.image.toBitmap().asImageBitmap().themeColorOrNull() }
     }
     val fallback = MaterialTheme.colorScheme
-    val animated by animateColorAsState(seed ?: fallback.primary, spring(stiffness = 200f), label = "seed")
+    val animated by animateColorAsState(seed ?: fallback.primary, songFade(), label = "seed")
     val song = rememberDynamicColorScheme(seedColor = animated, isDark = isSystemInDarkTheme(), style = PaletteStyle.TonalSpot)
     val colors = if (seed == null) fallback else song
     MaterialExpressiveTheme(

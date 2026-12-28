@@ -2,7 +2,9 @@ package me.kotwicha.nspotify.ui
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -107,9 +109,11 @@ fun ArtTheme(url: String?, content: @Composable () -> Unit) {
     Expressive(target.animated(), content)
 }
 
+fun songFade(): AnimationSpec<Color> = tween(durationMillis = 2000, easing = FastOutSlowInEasing)
+
 @Composable
 private fun Color.smooth(): Color {
-    val value by animateColorAsState(this, spring(stiffness = 200f), label = "scheme")
+    val value by animateColorAsState(this, songFade(), label = "scheme")
     return value
 }
 
