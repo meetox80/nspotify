@@ -150,6 +150,7 @@ private fun Main() {
             shown?.let { NowPlaying(it) }
         }
         if (player != null && Nav.queue) Queue(player)
+        if (Nav.equalizer) EqualizerSheet()
         if (player?.track != null && Nav.lyrics) Lyrics(player)
         Sheets()
         Nav.picture?.let { Picture(it) }

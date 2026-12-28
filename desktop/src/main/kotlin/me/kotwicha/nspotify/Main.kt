@@ -101,7 +101,6 @@ fun main(arguments: Array<String>) {
     Desktop.start()
     Images.setup()
     Preferences.start()
-    Equalizer.start()
     Mixer.start()
     val icon = Thread.currentThread().contextClassLoader.getResourceAsStream("icon.svg")!!.use { it.readBytes() }
     escapeClosesOverlays()

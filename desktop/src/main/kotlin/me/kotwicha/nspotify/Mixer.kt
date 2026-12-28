@@ -71,19 +71,12 @@ object Mixer {
         worker.execute {
             syncing.set(false)
             val found = streams()
-            val sinks = sinks()
-            val equalized = sinks.entries.firstOrNull { it.value == Equalizer.SINK }?.key
-            val connected = sinks.values.filter { it.startsWith("bluez_output") }.toSet()
+            val connected = sinks().values.filter { it.startsWith("bluez_output") }.toSet()
             if (Equalizer.enabled && Preferences.bluetoothPause && (headphones - connected).isNotEmpty()) {
                 SwingUtilities.invokeLater { Playback.pause() }
             }
             headphones = connected
             found.forEach { stream ->
-                if (Equalizer.enabled && equalized != null && stream.sink != equalized) {
-                    run("pactl", "move-sink-input", "${stream.index}", Equalizer.SINK)
-                } else if (!Equalizer.enabled && stream.sink == equalized) {
-                    run("pactl", "move-sink-input", "${stream.index}", "@DEFAULT_SINK@")
-                }
                 if (known.add(stream.index)) {
                     target?.let { setVolume(stream.index, it) }
                 } else if (!applying.get() && abs(stream.volume - (target ?: volume)) > 0.01f) {
@@ -94,13 +87,6 @@ object Mixer {
             }
             known.retainAll(found.map { it.index }.toSet())
         }
-    }
-
-    fun release() {
-        worker.submit {
-            val equalized = sinks().entries.firstOrNull { it.value == Equalizer.SINK }?.key
-            streams().filter { it.sink == equalized }.forEach { run("pactl", "move-sink-input", "${it.index}", "@DEFAULT_SINK@") }
-        }.get()
     }
 
     private fun setVolume(index: Int, value: Float) {

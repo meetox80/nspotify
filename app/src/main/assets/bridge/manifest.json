@@ -23,6 +23,11 @@
       "run_at": "document_start"
     },
     {
+      "matches": ["https://open.spotify.com/*"],
+      "js": ["equalizer.js"],
+      "run_at": "document_idle"
+    },
+    {
       "matches": ["https://accounts.spotify.com/*", "https://challenge.spotify.com/*"],
       "js": ["form.js"],
       "run_at": "document_idle"

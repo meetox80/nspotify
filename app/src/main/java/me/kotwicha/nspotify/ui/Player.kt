@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.min
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import me.kotwicha.nspotify.Equalizer
 import me.kotwicha.nspotify.Player
 import me.kotwicha.nspotify.R
 import me.kotwicha.nspotify.SleepTimer
@@ -473,6 +474,7 @@ fun NowPlaying(player: Player) {
                     Mode(R.drawable.ic_devices, R.string.devices, false) { Nav.devices = true }
                     Mode(R.drawable.ic_sleep, R.string.sleep_timer, SleepTimer.until != null) { Nav.sleep = true }
                     Mode(R.drawable.ic_queue, R.string.queue, false) { Nav.queue = true }
+                    Mode(R.drawable.ic_equalizer, R.string.equalizer, Equalizer.enabled) { Nav.equalizer = true }
                 }
             }
         }

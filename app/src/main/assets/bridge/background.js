@@ -662,6 +662,8 @@ const methods = {
     await publishSession();
     if (cluster) await publishPlayer(cluster);
   },
+  equalizer: (settings) => browser.storage.local.set({ equalizer: settings }),
+  equalizerState: async () => (await browser.storage.local.get("equalizer")).equalizer || {},
 };
 
 native.onMessage.addListener(async ({ id, method, params }) => {

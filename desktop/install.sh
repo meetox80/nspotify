@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-for tool in firefox mpv python3 gsettings java pactl pipewire pw-cli; do
+for tool in firefox mpv python3 gsettings java pactl; do
     command -v "$tool" >/dev/null || { echo "Missing: $tool" >&2; exit 1; }
 done
 

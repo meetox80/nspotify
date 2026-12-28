@@ -52,6 +52,7 @@ object Nav {
     val stack = mutableStateListOf<Route>()
     var nowPlaying by mutableStateOf(false)
     var queue by mutableStateOf(false)
+    var equalizer by mutableStateOf(false)
     var menu by mutableStateOf<Menu?>(null)
     var collection by mutableStateOf<CollectionTarget?>(null)
     var picker by mutableStateOf<List<String>?>(null)
@@ -92,6 +93,7 @@ object Nav {
     private fun close() {
         nowPlaying = false
         queue = false
+        equalizer = false
         menu = null
         collection = null
         picker = null
@@ -114,6 +116,7 @@ object Nav {
             picture != null -> picture = null
             lyrics -> lyrics = false
             queue -> queue = false
+            equalizer -> equalizer = false
             nowPlaying -> nowPlaying = false
             stack.isNotEmpty() -> stack.removeAt(stack.lastIndex)
             tab != Tab.Home -> tab = Tab.Home

@@ -127,4 +127,18 @@
     <string name="log_waiting">Waiting for network</string>
     <string name="offline_empty">You\'re offline and nothing is downloaded</string>
     <string name="offline">Offline</string>
+    <string name="equalizer">Equalizer</string>
+    <string name="eq_band">Band %1$d</string>
+    <string name="eq_bell">Bell</string>
+    <string name="eq_low_shelf">Low shelf</string>
+    <string name="eq_high_shelf">High shelf</string>
+    <string name="eq_low_cut">Low cut</string>
+    <string name="eq_high_cut">High cut</string>
+    <string name="eq_notch">Notch</string>
+    <string name="eq_add_band">Add band</string>
+    <string name="eq_remove_band">Remove band</string>
+    <string name="eq_frequency">Frequency</string>
+    <string name="eq_gain">Gain</string>
+    <string name="eq_q">Q</string>
+    <string name="eq_hint">Drag a point to set its frequency and gain. Scroll over it to set Q. Double-click empty space to add a band.</string>
 </resources>
