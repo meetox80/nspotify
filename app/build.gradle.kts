@@ -4,6 +4,8 @@ plugins {
     id("com.chaquo.python")
 }
 
+apply(from = "../gradle/spotdl/spotdl.gradle.kts")
+
 android {
     namespace = "me.kotwicha.nspotify"
     compileSdk {
@@ -66,6 +68,11 @@ android {
 }
 
 chaquopy {
+    sourceSets {
+        getByName("main") {
+            srcDir(layout.buildDirectory.dir("generated/spotdl").get().asFile)
+        }
+    }
     defaultConfig {
         version = "3.13"
         extractPackages += "pykakasi"
@@ -81,6 +88,10 @@ chaquopy {
             install("typing-extensions==4.16.0")
         }
     }
+}
+
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("PythonSources")) dependsOn("spotdl")
 }
 
 dependencies {

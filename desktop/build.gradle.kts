@@ -10,6 +10,8 @@ plugins {
     id("org.jetbrains.compose") version "1.13.0"
 }
 
+apply(from = "../gradle/spotdl/spotdl.gradle.kts")
+
 val android = layout.projectDirectory.dir("../app/src/main")
 val generatedKotlin = layout.buildDirectory.dir("generated/kotlin")
 val generatedResources = layout.buildDirectory.dir("generated/resources")
@@ -136,6 +138,7 @@ val icon = tasks.register("icon") {
 }
 
 val bundle = tasks.register<Sync>("bundle") {
+    dependsOn("spotdl")
     into(generatedResources)
     from(android.dir("res/drawable")) { into("drawable") }
     from("src/main/res/drawable") { into("drawable") }
@@ -144,6 +147,9 @@ val bundle = tasks.register<Sync>("bundle") {
     from(android.dir("python")) {
         into("payload/python")
         exclude("**/__pycache__/**")
+    }
+    from(layout.buildDirectory.dir("generated/spotdl")) {
+        into("payload/python")
     }
     from("src/main/python") {
         into("payload/python")
