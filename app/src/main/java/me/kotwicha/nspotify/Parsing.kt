@@ -71,5 +71,5 @@ fun JSONObject.text(name: String): String? = if (isNull(name)) null else optStri
 fun JSONArray?.objects(): List<JSONObject> =
     if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
 
-private fun JSONArray?.strings(): List<String> =
+fun JSONArray?.strings(): List<String> =
     if (this == null) emptyList() else (0 until length()).map { optString(it) }

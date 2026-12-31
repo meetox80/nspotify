@@ -12,6 +12,7 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import org.json.JSONObject
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.MediaSession
 
@@ -214,6 +215,7 @@ object Playback : MediaSession.Delegate {
         }
         playing = true
         resumeOnFocus = false
+        sounding(true)
         Browser.refresh()
         requestFocus()
         listenForNoisy()
@@ -223,6 +225,7 @@ object Playback : MediaSession.Delegate {
     override fun onPause(session: GeckoSession, mediaSession: MediaSession) {
         if (local || media !== mediaSession) return
         playing = false
+        sounding(false)
         Browser.refresh()
         service?.update()
     }
@@ -254,8 +257,11 @@ object Playback : MediaSession.Delegate {
         media = mediaSession
     }
 
+    private fun sounding(on: Boolean) = Spotify.send("sounding", JSONObject().put("on", on))
+
     private fun end() {
         closeGap()
+        sounding(false)
         owner = null
         media = null
         playing = false

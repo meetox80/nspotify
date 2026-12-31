@@ -48,6 +48,10 @@
     <string name="start_radio">Go to radio</string>
     <string name="credits">Credits</string>
     <string name="share">Share</string>
+    <string name="block_song">Block song</string>
+    <string name="unblock_song">Unblock song</string>
+    <string name="block_artist">Block %1$s</string>
+    <string name="unblock_artist">Unblock %1$s</string>
     <string name="follow">Follow</string>
     <string name="unfollow">Unfollow</string>
     <string name="pin">Pin in your library</string>

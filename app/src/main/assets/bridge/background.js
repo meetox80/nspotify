@@ -401,7 +401,63 @@ let watched = true;
 const playingIn = (value) =>
   Boolean(value && value.player_state && value.player_state.is_playing && !value.player_state.is_paused);
 
-const idle = () => !watched && !playingIn(cluster);
+let sounding = false;
+
+const idle = () => !watched && !sounding && !playingIn(cluster);
+
+const BLOCK_SETS = { artist: "artistban", track: "ban" };
+let blocked = new Set();
+let handled = null;
+
+const collection = async (path, body) => {
+  await waitFor(() => spclient);
+  return api(`${spclient}/collection/v2/${path}`, { username: await me(), ...body }, "POST", { "content-type": "application/json" });
+};
+
+const publishBlocked = () => send({ event: "blocked", uris: [...blocked] });
+
+const loadBlocked = async () => {
+  const found = new Set();
+  for (const set of Object.values(BLOCK_SETS)) {
+    let token;
+    do {
+      const page = await collection("paging", { set, pagination_token: token });
+      for (const item of page.items || []) found.add(item.uri);
+      token = page.next_page_token;
+    } while (token);
+  }
+  blocked = found;
+  publishBlocked();
+};
+
+const isBlocked = (track) =>
+  blocked.has(track.uri) || Boolean(track.metadata && blocked.has(track.metadata.artist_uri));
+
+const skipBlocked = async (next) => {
+  const state = next.player_state || {};
+  if (!state.track || !playingIn(next) || next.active_device_id !== webDevice || !isBlocked(state.track)) return;
+  if (handled === state.playback_id) return;
+  handled = state.playback_id;
+  const allowed = (state.next_tracks || []).find((t) => /^spotify:(track|episode):/.test(t.uri) && !isBlocked(t));
+  try {
+    await command(allowed ? { endpoint: "skip_next", track: { uri: allowed.uri, uid: allowed.uid || "" } } : { endpoint: "pause" });
+  } catch (error) {
+    handled = null;
+    console.warn("blocked", error);
+  }
+};
+
+const block = async ({ uri, on }) => {
+  const kind = uri.split(":")[1];
+  await collection("write", { set: BLOCK_SETS[kind], items: [on ? { uri } : { uri, is_removed: true }] });
+  if (on) blocked.add(uri);
+  else blocked.delete(uri);
+  publishBlocked();
+  if (on && kind === "artist") {
+    await query("removeFromLibrary", { libraryItemUris: [uri] }).catch((error) => console.warn("unfollow", error));
+  }
+  if (cluster) await publishPlayer(cluster);
+};
 
 const resolve = async () => {
   const response = await fetch("https://apresolve.spotify.com/?type=dealer&type=spclient");
@@ -467,6 +523,9 @@ const connect = async () => {
       }
     };
     pinger = setInterval(() => socket && socket.readyState === 1 && socket.send('{"type":"ping"}'), 30000);
+    loadBlocked()
+      .then(() => cluster && skipBlocked(cluster))
+      .catch((error) => console.warn("blocked", error));
   } catch (error) {
     console.warn("dealer", error);
     reconnect();
@@ -520,13 +579,14 @@ const publishPlayer = async (next) => {
   if (!next) return;
   cluster = next;
   const sequence = ++published;
+  skipBlocked(next);
   if (!watched) {
     if (idle()) rest();
     return;
   }
   const state = next.player_state || {};
   const current = state.track && state.track.uri && state.track.uri.startsWith("spotify:") ? state.track : null;
-  const upcoming = (state.next_tracks || []).filter((t) => /^spotify:(track|episode):/.test(t.uri)).slice(0, 30);
+  const upcoming = (state.next_tracks || []).filter((t) => /^spotify:(track|episode):/.test(t.uri) && !isBlocked(t)).slice(0, 30);
   const tracks = await details(current ? [current, ...upcoming] : upcoming);
   const track = current ? tracks.shift() : null;
   await markLiked(track ? [track, ...tracks] : tracks);
@@ -641,6 +701,12 @@ const methods = {
     if (uri.split(":")[1] === "playlist") await savePlaylist(uri, on);
     else await query(on ? "addToLibrary" : "removeFromLibrary", { libraryItemUris: [uri] });
     if (cluster) await publishPlayer(cluster);
+  },
+  block,
+  sounding: async ({ on }) => {
+    sounding = on;
+    if (on) await connect();
+    else if (idle()) rest();
   },
   watch: async ({ on }) => {
     watched = on;

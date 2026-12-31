@@ -62,6 +62,23 @@ object Spotify {
         }
     }
 
+    var blocked by mutableStateOf(emptySet<String>())
+        private set
+
+    fun setBlocked(uri: String, on: Boolean, onSaved: () -> Unit = {}) {
+        blocked = if (on) blocked + uri else blocked - uri
+        launch {
+            try {
+                call("block", JSONObject().put("uri", uri).put("on", on))
+                if (on && uri.startsWith("spotify:artist:")) likes[uri] = false
+                onSaved()
+            } catch (failure: SpotifyError) {
+                blocked = if (on) blocked - uri else blocked + uri
+                throw failure
+            }
+        }
+    }
+
     fun seek(position: Long) {
         val current = player ?: return
         seekTarget = position.coerceIn(0, current.duration.coerceAtLeast(0))
@@ -141,6 +158,7 @@ object Spotify {
                 "" -> pending.remove(json.optInt("id"))?.invoke(json)
                 "session" -> onSession(json.getBoolean("signedIn"))
                 "player" -> onPlayer(held(parsePlayer(json)))
+                "blocked" -> blocked = json.optJSONArray("uris").strings().toSet()
                 "form" -> form = if (json.optBoolean("gone")) null else parseForm(json)
                 "expired" -> Browser.reload()
                 "ready" -> ready = true
@@ -169,6 +187,7 @@ object Spotify {
         } else {
             player = null
             likes.clear()
+            blocked = emptySet()
             Browser.signIn()
         }
     }

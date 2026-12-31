@@ -143,6 +143,11 @@ fun TrackSheet() {
     val radioLabel = stringResource(R.string.start_radio)
     val creditsLabel = stringResource(R.string.credits)
     val shareLabel = stringResource(R.string.share)
+    val songBlocked = item.uri in Spotify.blocked
+    val blockLabel = stringResource(if (songBlocked) R.string.unblock_song else R.string.block_song)
+    val blockArtistLabels = item.artists.map {
+        stringResource(if (it.uri in Spotify.blocked) R.string.unblock_artist else R.string.block_artist, it.name)
+    }
 
     val choices = buildList {
         add(Choice(if (liked) R.drawable.ic_heart_filled else R.drawable.ic_heart, likeLabel) {
@@ -214,6 +219,18 @@ fun TrackSheet() {
             share(context, item.uri)
             close()
         })
+        if (track) {
+            add(Choice(R.drawable.ic_block, blockLabel) {
+                Spotify.setBlocked(item.uri, !songBlocked)
+                close()
+            })
+            item.artists.forEachIndexed { index, artist ->
+                add(Choice(R.drawable.ic_block, blockArtistLabels[index]) {
+                    Spotify.setBlocked(artist.uri, artist.uri !in Spotify.blocked) { invalidate("library", "open") }
+                    close()
+                })
+            }
+        }
     }
     ChoiceSheet(::close, { SheetHeader(item.image, item.title, item.subtitle) }, choices)
 }
@@ -252,6 +269,8 @@ fun CollectionSheet() {
     val removeFromProfileLabel = stringResource(R.string.remove_from_profile)
     var confirm by remember(target) { mutableStateOf(false) }
     val downloadLabel = stringResource(R.string.download)
+    val artistBlocked = target.uri in Spotify.blocked
+    val blockLabel = stringResource(if (artistBlocked) R.string.unblock_artist else R.string.block_artist, target.title)
 
     val choices = buildList {
         if (!target.owned && target.type != "collection" && target.type != "folder") {
@@ -317,6 +336,12 @@ fun CollectionSheet() {
         if (target.type != "collection" && target.type != "folder") {
             add(Choice(R.drawable.ic_share, shareLabel) {
                 share(context, target.uri)
+                close()
+            })
+        }
+        if (artist) {
+            add(Choice(R.drawable.ic_block, blockLabel) {
+                Spotify.setBlocked(target.uri, !artistBlocked) { invalidate("library", "open") }
                 close()
             })
         }
