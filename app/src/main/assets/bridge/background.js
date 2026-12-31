@@ -567,11 +567,11 @@ const target = async () => {
   return webDevice;
 };
 
-const transfer = async ({ device }) => {
+const transfer = async ({ device, paused = "restore" }) => {
   const self = await target();
   const from = (cluster && cluster.active_device_id) || self;
   await api(`${spclient}/connect-state/v1/connect/transfer/from/${from}/to/${device || self}`, {
-    transfer_options: { restore_paused: "restore" },
+    transfer_options: { restore_paused: paused },
   });
 };
 
@@ -636,6 +636,7 @@ const methods = {
   },
   enqueue: ({ uri }) => command({ endpoint: "add_to_queue", track: { uri } }),
   transfer,
+  playHere: () => transfer({ paused: "resume" }),
   like: async ({ uri, on }) => {
     if (uri.split(":")[1] === "playlist") await savePlaylist(uri, on);
     else await query(on ? "addToLibrary" : "removeFromLibrary", { libraryItemUris: [uri] });
