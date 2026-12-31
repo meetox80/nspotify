@@ -9,9 +9,13 @@ import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.MediaSession
+
+private const val GAP_MILLIS = 60_000L
 
 @SuppressLint("StaticFieldLeak")
 object Playback : MediaSession.Delegate {
@@ -23,6 +27,10 @@ object Playback : MediaSession.Delegate {
     private var focus: AudioFocusRequest? = null
     private var resumeOnFocus = false
     private var noisyRegistered = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val expire = Runnable { end() }
+    private var gap = false
+    private var pauseNext = false
 
     var title: String? = null
         private set
@@ -45,19 +53,34 @@ object Playback : MediaSession.Delegate {
 
     private var local = false
 
-    val active get() = local || media != null
+    val active get() = local || gap || media != null
 
     fun init(appContext: Context) {
         context = appContext.applicationContext
     }
 
     fun play() {
-        if (local) Offline.resume() else media?.play()
+        when {
+            local -> Offline.resume()
+            gap -> pauseInGap(false)
+            else -> media?.play()
+        }
     }
 
     fun pause() {
         resumeOnFocus = false
-        if (local) Offline.pause() else media?.pause()
+        when {
+            local -> Offline.pause()
+            gap -> pauseInGap(true)
+            else -> media?.pause()
+        }
+    }
+
+    private fun pauseInGap(paused: Boolean) {
+        pauseNext = paused
+        playing = !paused
+        Browser.refresh()
+        service?.update()
     }
 
     fun next() {
@@ -73,6 +96,7 @@ object Playback : MediaSession.Delegate {
     }
 
     fun showLocal(title: String, artist: String, artwork: Bitmap?, duration: Double, position: Double, playing: Boolean) {
+        closeGap()
         local = true
         this.title = title
         this.artist = artist
@@ -133,7 +157,7 @@ object Playback : MediaSession.Delegate {
     }
 
     override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
-        if (!local && media === mediaSession) end()
+        if (!local && media === mediaSession) openGap()
     }
 
     override fun onMetadata(session: GeckoSession, mediaSession: MediaSession, meta: MediaSession.Metadata) {
@@ -182,6 +206,12 @@ object Playback : MediaSession.Delegate {
     override fun onPlay(session: GeckoSession, mediaSession: MediaSession) {
         if (local) return
         adopt(session, mediaSession)
+        val pause = pauseNext
+        closeGap()
+        if (pause) {
+            mediaSession.pause()
+            return
+        }
         playing = true
         resumeOnFocus = false
         Browser.refresh()
@@ -198,15 +228,34 @@ object Playback : MediaSession.Delegate {
     }
 
     override fun onStop(session: GeckoSession, mediaSession: MediaSession) {
-        if (!local && media === mediaSession) end()
+        if (!local && media === mediaSession) openGap()
+    }
+
+    private fun openGap() {
+        if (service == null && !starting) {
+            end()
+            return
+        }
+        media = null
+        gap = true
+        handler.removeCallbacks(expire)
+        handler.postDelayed(expire, GAP_MILLIS)
+    }
+
+    private fun closeGap() {
+        handler.removeCallbacks(expire)
+        gap = false
+        pauseNext = false
     }
 
     private fun adopt(session: GeckoSession, mediaSession: MediaSession) {
+        handler.removeCallbacks(expire)
         owner = session
         media = mediaSession
     }
 
     private fun end() {
+        closeGap()
         owner = null
         media = null
         playing = false

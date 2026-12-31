@@ -12,6 +12,7 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.SystemClock
 import kotlin.math.abs
 import org.mozilla.geckoview.MediaSession.Feature
@@ -26,6 +27,7 @@ private const val PREVIOUS = "me.kotwicha.nspotify.PREVIOUS"
 
 class PlaybackService : Service() {
     private lateinit var session: MediaSession
+    private lateinit var wakeLock: PowerManager.WakeLock
     private var shownMetadata: List<Any?>? = null
     private var shownNotification: List<Any?>? = null
     private var shownState: List<Any?>? = null
@@ -39,6 +41,9 @@ class PlaybackService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.playback), NotificationManager.IMPORTANCE_LOW),
         )
+        wakeLock = getSystemService(PowerManager::class.java)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "nspotify:playback")
+        wakeLock.setReferenceCounted(false)
         session = MediaSession(this, "nspotify")
         session.setCallback(object : MediaSession.Callback() {
             override fun onPlay() = Playback.play()
@@ -69,6 +74,9 @@ class PlaybackService : Service() {
     }
 
     fun update() {
+        if (Playback.playing != wakeLock.isHeld) {
+            if (Playback.playing) wakeLock.acquire() else wakeLock.release()
+        }
         updateMetadata()
         updateState()
         val content = listOf(Playback.title, Playback.artist, Playback.artwork, Playback.playing, Playback.features)
@@ -127,6 +135,7 @@ class PlaybackService : Service() {
 
     override fun onDestroy() {
         Playback.detach(this)
+        wakeLock.release()
         session.release()
         super.onDestroy()
     }
