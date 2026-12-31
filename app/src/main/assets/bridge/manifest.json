@@ -24,6 +24,12 @@
     },
     {
       "matches": ["https://open.spotify.com/*"],
+      "js": ["clips.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://open.spotify.com/*"],
       "js": ["equalizer.js"],
       "run_at": "document_idle"
     },
