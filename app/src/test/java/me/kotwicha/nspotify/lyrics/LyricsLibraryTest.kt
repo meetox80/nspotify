@@ -88,4 +88,13 @@ class LyricsLibraryTest {
         assertEquals(listOf(LyricLine(0, "a")), library.cached("spotify:track:a"))
         assertEquals(listOf(LyricLine(0, "c")), library.cached("spotify:track:c"))
     }
+
+    @Test
+    fun `only line synced lyrics are parsed`() {
+        val synced = JSONObject("""{"synced":true,"lines":[{"time":1200,"words":"hello"},{"time":3400,"words":"world"}]}""")
+        assertEquals(listOf(LyricLine(1200, "hello"), LyricLine(3400, "world")), parseLyricLines(synced))
+        val plain = JSONObject("""{"synced":false,"lines":[{"time":0,"words":"hello"}]}""")
+        assertTrue(parseLyricLines(plain).isEmpty())
+        assertTrue(parseLyricLines(JSONObject()).isEmpty())
+    }
 }

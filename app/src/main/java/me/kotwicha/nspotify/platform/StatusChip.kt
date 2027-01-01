@@ -12,9 +12,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.PowerManager
-import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.ContextCompat
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -22,39 +20,21 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.kotwicha.nspotify.MainActivity
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.bridge.Spotify
-import me.kotwicha.nspotify.lyrics.Caption
-import me.kotwicha.nspotify.lyrics.Captions
-import me.kotwicha.nspotify.lyrics.LyricLine
-import me.kotwicha.nspotify.lyrics.lyricsLibrary
-import me.kotwicha.nspotify.model.Now
-import kotlin.math.abs
+import me.kotwicha.nspotify.playback.Marquee
 
 private const val CHANNEL = "chip"
 private const val NOTIFICATION = 3
-private const val MIN_GAP_MILLIS = 350L
-private const val TIMER_DRIFT_MILLIS = 1500L
-
-private sealed interface Display {
-    data object Timer : Display
-
-    data object Blank : Display
-
-    data class Words(val caption: Caption) : Display
-}
+private const val CHIP_SYMBOLS = 7
+private const val HOLD_MILLIS = 2_000L
+private const val STEP_MILLIS = 450L
+private const val TITLE_SEPARATOR = " - "
 
 private data class Frame(
     val playing: Boolean,
-    val now: Now?,
-    val offlinePosition: Long?,
     val title: String?,
     val artist: String?,
     val screenOn: Boolean,
-) {
-    val uri get() = now?.uri
-
-    fun elapsed() = now?.positionNow() ?: offlinePosition ?: 0L
-}
+)
 
 class StatusChip(private val service: Service) {
     private val manager = service.getSystemService(NotificationManager::class.java)
@@ -62,8 +42,7 @@ class StatusChip(private val service: Service) {
     private val scope = MainScope()
     private var ticker: Job? = null
     private var frame: Frame? = null
-    private var shown: Pair<Frame, Display>? = null
-    private var shownBase = 0L
+    private var shown: Pair<Frame, String>? = null
     private var screenOn = power.isInteractive
 
     private val screen = object : BroadcastReceiver() {
@@ -84,7 +63,6 @@ class StatusChip(private val service: Service) {
             addAction(Intent.ACTION_SCREEN_OFF)
         }
         ContextCompat.registerReceiver(service, screen, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
-        scope.launch { snapshotFlow { Spotify.now }.collect { update() } }
     }
 
     fun stop() {
@@ -104,89 +82,60 @@ class StatusChip(private val service: Service) {
             shown = null
             manager.cancel(NOTIFICATION)
         } else if (screenOn) {
-            ticker = scope.launch { show(next) }
+            ticker = scope.launch { scroll(next) }
         }
     }
 
-    private fun capture(): Frame {
-        val offline = Playback.offline
-        return Frame(
-            playing = Playback.playing,
-            now = Spotify.now.takeUnless { offline },
-            offlinePosition = if (offline) (Playback.position * 1000).toLong() else null,
-            title = Playback.title,
-            artist = Playback.artist,
-            screenOn = screenOn,
-        )
-    }
+    private fun capture() = Frame(
+        playing = Playback.playing,
+        title = Playback.title,
+        artist = Playback.artist,
+        screenOn = screenOn,
+    )
 
-    private suspend fun show(current: Frame) {
-        val uri = current.uri
-        val now = current.now
-        if (uri == null || now == null) return post(current, Display.Timer)
-        val lines = lyricsLibrary.cached(uri) ?: run {
-            post(current, Display.Timer)
-            fetch(uri)
-        }
-        val captions = Captions.of(lines)
-        if (captions.isEmpty) return post(current, Display.Timer)
+    private suspend fun scroll(current: Frame) {
+        val marquee = Marquee(headline(current), CHIP_SYMBOLS)
+        var step = 0
         while (true) {
-            val position = now.positionNow()
-            post(current, captions.at(position)?.let(Display::Words) ?: Display.Blank)
-            val change = captions.nextChange(position) ?: return
-            delay(maxOf(change - position, MIN_GAP_MILLIS))
+            post(current, marquee.frame(step))
+            if (!marquee.scrolls) return
+            delay(if (step == 0) HOLD_MILLIS else STEP_MILLIS)
+            step = (step + 1) % marquee.steps
         }
     }
 
-    private suspend fun fetch(uri: String): List<LyricLine> = try {
-        lyricsLibrary.linesOf(uri)
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (failure: Exception) {
-        emptyList()
-    }
+    private fun headline(current: Frame): String =
+        listOfNotNull(current.artist, current.title)
+            .filter(String::isNotBlank)
+            .joinToString(TITLE_SEPARATOR)
+            .ifEmpty { service.getString(R.string.app_name) }
 
-    private fun post(current: Frame, display: Display) {
-        val base = System.currentTimeMillis() - current.elapsed()
-        val previous = shown
-        val sameTimer = display == Display.Timer && previous?.second == Display.Timer &&
-            previous.first.title == current.title && previous.first.artist == current.artist &&
-            abs(base - shownBase) < TIMER_DRIFT_MILLIS
-        if (sameTimer || (previous != null && previous.first == current && previous.second == display)) return
-        shown = current to display
-        shownBase = base
-        manager.notify(NOTIFICATION, build(current, display, base))
+    private fun post(current: Frame, window: String) {
+        if (shown == current to window) return
+        shown = current to window
+        manager.notify(NOTIFICATION, build(current, window))
     }
 
     @SuppressLint("NewApi")
-    private fun build(current: Frame, display: Display, base: Long): Notification {
+    private fun build(current: Frame, window: String): Notification {
         val open = PendingIntent.getActivity(
             service,
             0,
             Intent(service, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val builder = Notification.Builder(service, CHANNEL)
+        return Notification.Builder(service, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(current.title ?: service.getString(R.string.app_name))
+            .setContentText(current.artist)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_SECRET)
             .setRequestPromotedOngoing(true)
-        when (display) {
-            is Display.Words -> builder
-                .setContentText(display.caption.line)
-                .setShortCriticalText(display.caption.text)
-                .setShowWhen(false)
-            Display.Blank -> builder.setContentText(current.artist).setShowWhen(false)
-            Display.Timer -> builder
-                .setContentText(current.artist)
-                .setUsesChronometer(true)
-                .setWhen(base)
-                .setShowWhen(true)
-        }
-        return builder.build()
+            .setShortCriticalText(window)
+            .setShowWhen(false)
+            .build()
     }
 
     private companion object {
