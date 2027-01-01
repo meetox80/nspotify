@@ -1,16 +1,15 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
@@ -18,6 +17,7 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -35,11 +35,20 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import me.kotwicha.nspotify.Browser
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
-import me.kotwicha.nspotify.Ublock
-import me.kotwicha.nspotify.text
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.bridge.text
+import me.kotwicha.nspotify.engine.Ublock
+import me.kotwicha.nspotify.platform.Browser
+import me.kotwicha.nspotify.ui.about.About
+import me.kotwicha.nspotify.ui.component.Art
+import me.kotwicha.nspotify.ui.component.segment
+import me.kotwicha.nspotify.ui.downloads.DownloadIcon
+import me.kotwicha.nspotify.ui.load.load
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.navigation.Route
+import me.kotwicha.nspotify.ui.navigation.Tab
+import me.kotwicha.nspotify.ui.screen.Query
 
 @Composable
 private fun AccountMenu() {

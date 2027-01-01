@@ -1,14 +1,21 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.snapshotFlow
-import javax.swing.SwingUtilities
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.model.Player
+import me.kotwicha.nspotify.playback.Offline
+import me.kotwicha.nspotify.system.Controls
+import me.kotwicha.nspotify.system.GnomeLyrics
+import me.kotwicha.nspotify.system.Mpris
+import me.kotwicha.nspotify.system.NowPlayingInfo
+import javax.swing.SwingUtilities
 
 private const val STARTUP = 30_000L
 private const val CLOSING = 1_500L

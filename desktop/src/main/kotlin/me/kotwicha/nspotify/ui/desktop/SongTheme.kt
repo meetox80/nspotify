@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -25,6 +25,7 @@ import com.materialkolor.ktx.themeColorOrNull
 import com.materialkolor.rememberDynamicColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.kotwicha.nspotify.ui.theme.songFade
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,11 +43,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import me.kotwicha.nspotify.Item
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.parseSections
-import me.kotwicha.nspotify.Section
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.bridge.parseSections
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.ItemType
+import me.kotwicha.nspotify.model.Section
+import me.kotwicha.nspotify.ui.component.ItemArt
+import me.kotwicha.nspotify.ui.component.Loading
+import me.kotwicha.nspotify.ui.component.TrackRow
+import me.kotwicha.nspotify.ui.component.bouncy
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.load.load
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.theme.ArtTheme
 
 @Composable
 fun SearchScreen(bottom: PaddingValues) {
@@ -119,8 +128,8 @@ private fun TopResult(item: Item, onClick: () -> Unit) {
                 }
                 FilledIconButton(
                     onClick = {
-                        val context = if (item.type == "track") item.albumUri ?: item.uri else item.uri
-                        Spotify.send("play", params("context" to context, "track" to item.uri.takeIf { item.type == "track" }))
+                        val context = if (item.type == ItemType.Track) item.albumUri ?: item.uri else item.uri
+                        Spotify.send("play", params("context" to context, "track" to item.uri.takeIf { item.type == ItemType.Track }))
                     },
                     modifier = Modifier.size(64.dp),
                 ) {
@@ -143,7 +152,7 @@ private fun Results(term: String, bottom: PaddingValues) {
     val shown: List<Section> = groups.filter { chosen == null || it.title == chosen }
     val onClick: (Item) -> Unit = { item ->
         focus.clearFocus()
-        if (item.type == "track" || item.type == "episode") {
+        if (item.type == ItemType.Track || item.type == ItemType.Episode) {
             Spotify.send("play", params("context" to (item.albumUri ?: item.uri), "track" to item.uri))
         } else {
             Nav.open(item)

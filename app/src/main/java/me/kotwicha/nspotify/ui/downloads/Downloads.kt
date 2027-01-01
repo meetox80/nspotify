@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.downloads
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,31 +9,22 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,28 +34,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import kotlinx.coroutines.delay
-import me.kotwicha.nspotify.Download
-import me.kotwicha.nspotify.DownloadEvent
-import me.kotwicha.nspotify.DownloadEventKind
-import me.kotwicha.nspotify.DownloadState
-import me.kotwicha.nspotify.Downloads
-import me.kotwicha.nspotify.Item
-import me.kotwicha.nspotify.Offline
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.download.Download
+import me.kotwicha.nspotify.download.DownloadState
+import me.kotwicha.nspotify.download.Downloads
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.ui.component.Art
+import me.kotwicha.nspotify.ui.component.EmptyState
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.screen.PageBar
+import me.kotwicha.nspotify.ui.theme.muted
 
-private fun formatSize(bytes: Long): String = when {
+internal fun formatSize(bytes: Long): String = when {
     bytes >= 1_000_000_000L -> "%.2f GB".format(bytes / 1e9)
     bytes >= 1_000_000L -> "%.1f MB".format(bytes / 1e6)
     bytes >= 1_000L -> "%.0f KB".format(bytes / 1e3)
     else -> "$bytes B"
 }
-
-private fun formatTime(time: Long): String = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(time))
 
 @Composable
 fun DownloadIcon() {
@@ -89,7 +76,7 @@ fun DownloadIcon() {
 }
 
 @Composable
-private fun DownloadRow(entry: Download, current: Boolean, onClick: () -> Unit) {
+internal fun DownloadRow(entry: Download, current: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val item = entry.item
     Surface(
@@ -201,67 +188,6 @@ private fun ColumnScope.QueueTab(bottom: PaddingValues) {
 }
 
 @Composable
-private fun LogRow(event: DownloadEvent) {
-    val colors = MaterialTheme.colorScheme
-    val failed = event.kind == DownloadEventKind.Failed
-    val label = when (event.kind) {
-        DownloadEventKind.Queued -> stringResource(R.string.log_queued)
-        DownloadEventKind.Started -> stringResource(R.string.log_started)
-        DownloadEventKind.Finished -> stringResource(R.string.log_finished)
-        DownloadEventKind.Failed -> stringResource(R.string.log_failed)
-        DownloadEventKind.Cancelled -> stringResource(R.string.log_cancelled)
-        DownloadEventKind.Removed -> stringResource(R.string.log_removed)
-        DownloadEventKind.Waiting -> stringResource(R.string.log_waiting)
-        DownloadEventKind.Note -> event.reason
-    }
-    val detail = when (event.kind) {
-        DownloadEventKind.Finished -> formatSize(event.bytes)
-        DownloadEventKind.Failed -> event.reason
-        else -> ""
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        Text(formatTime(event.time), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.muted)
-        Column(Modifier.weight(1f)) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (failed) colors.error else colors.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                event.title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.muted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (detail.isNotEmpty()) {
-                Text(
-                    detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (failed) colors.error else MaterialTheme.muted,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ColumnScope.LogTab(bottom: PaddingValues) {
-    if (Downloads.log.isEmpty()) {
-        EmptyState(R.drawable.ic_download, stringResource(R.string.download_log_empty), Modifier.weight(1f))
-    } else {
-        LazyColumn(Modifier.weight(1f), contentPadding = bottom) {
-            items(Downloads.log) { event -> LogRow(event) }
-        }
-    }
-}
-
-@Composable
 fun DownloadsScreen(bottom: PaddingValues) {
     var tab by remember { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
@@ -279,78 +205,5 @@ fun DownloadsScreen(bottom: PaddingValues) {
             )
         }
         if (tab == 0) QueueTab(bottom) else LogTab(bottom)
-    }
-}
-
-@Composable
-fun OfflineScreen() {
-    val ready = Downloads.entries.filter { it.state == DownloadState.Done }
-    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        ScreenTitle(stringResource(R.string.offline))
-        if (ready.isEmpty()) {
-            EmptyState(R.drawable.ic_download, stringResource(R.string.offline_empty), Modifier.weight(1f))
-        } else {
-            LazyColumn(Modifier.weight(1f)) {
-                items(ready, key = { it.item.uri }) { entry ->
-                    DownloadRow(entry, Offline.track?.uri == entry.item.uri) {
-                        Offline.play(ready.map { it.item }, ready.indexOf(entry))
-                    }
-                }
-            }
-        }
-        Offline.track?.let { OfflinePlayer(it) }
-    }
-}
-
-@Composable
-private fun OfflinePlayer(item: Item) {
-    var position by remember(item.uri) { mutableLongStateOf(0) }
-    var dragged by remember(item.uri) { mutableStateOf<Float?>(null) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(item.uri, Offline.playing, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            do {
-                position = Offline.position()
-                delay(250)
-            } while (Offline.playing)
-        }
-    }
-    val duration = Offline.duration().coerceAtLeast(1)
-    Surface(
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Art(Downloads.image(item), Modifier.size(52.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(item.subtitle, color = MaterialTheme.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                IconButton(onClick = { Offline.previous() }) {
-                    Icon(painterResource(R.drawable.ic_previous), stringResource(R.string.previous))
-                }
-                FilledIconButton(onClick = { Offline.toggle() }) {
-                    Icon(
-                        painterResource(if (Offline.playing) R.drawable.ic_pause else R.drawable.ic_play),
-                        stringResource(if (Offline.playing) R.string.pause else R.string.play),
-                    )
-                }
-                IconButton(onClick = { Offline.next() }) {
-                    Icon(painterResource(R.drawable.ic_next), stringResource(R.string.next))
-                }
-            }
-            Slider(
-                value = dragged ?: (position.toFloat() / duration),
-                onValueChange = { dragged = it },
-                onValueChangeFinished = {
-                    dragged?.let {
-                        position = (it * duration).toLong()
-                        Offline.seek(position)
-                    }
-                    dragged = null
-                },
-            )
-        }
     }
 }

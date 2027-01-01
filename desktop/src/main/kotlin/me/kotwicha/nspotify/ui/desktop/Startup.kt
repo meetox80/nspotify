@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -18,11 +18,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.kotwicha.nspotify.Browser
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
-import me.kotwicha.nspotify.Stage
-import me.kotwicha.nspotify.Startup
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.host.Stage
+import me.kotwicha.nspotify.host.Startup
+import me.kotwicha.nspotify.platform.Browser
+import me.kotwicha.nspotify.ui.component.EmptyState
+import me.kotwicha.nspotify.ui.theme.muted
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

@@ -1,10 +1,12 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.navigation
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import me.kotwicha.nspotify.Item
+import me.kotwicha.nspotify.download.Downloads
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.ItemType
 
 enum class Tab { Home, Search, Library }
 
@@ -34,7 +36,7 @@ data class Menu(
 
 data class CollectionTarget(
     val uri: String,
-    val type: String,
+    val type: ItemType,
     val title: String,
     val image: String?,
     val saved: Boolean,

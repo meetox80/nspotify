@@ -1,10 +1,13 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.text.TextUtils
 import android.util.Log
+import me.kotwicha.nspotify.BuildConfig
+import me.kotwicha.nspotify.R
+import me.kotwicha.nspotify.bridge.Spotify
 import org.json.JSONObject
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult

@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -14,8 +14,10 @@ import android.media.session.PlaybackState
 import android.os.IBinder
 import android.os.PowerManager
 import android.os.SystemClock
-import kotlin.math.abs
+import me.kotwicha.nspotify.MainActivity
+import me.kotwicha.nspotify.R
 import org.mozilla.geckoview.MediaSession.Feature
+import kotlin.math.abs
 
 private const val CHANNEL = "playback"
 private const val NOTIFICATION = 1
@@ -28,6 +30,7 @@ private const val PREVIOUS = "me.kotwicha.nspotify.PREVIOUS"
 class PlaybackService : Service() {
     private lateinit var session: MediaSession
     private lateinit var wakeLock: PowerManager.WakeLock
+    private lateinit var chip: StatusChip
     private var shownMetadata: List<Any?>? = null
     private var shownNotification: List<Any?>? = null
     private var shownState: List<Any?>? = null
@@ -54,6 +57,7 @@ class PlaybackService : Service() {
             override fun onSeekTo(pos: Long) = Playback.seekTo(pos / 1000.0)
         })
         session.isActive = true
+        chip = StatusChip(this).also { it.start() }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -79,6 +83,7 @@ class PlaybackService : Service() {
         }
         updateMetadata()
         updateState()
+        chip.update()
         val content = listOf(Playback.title, Playback.artist, Playback.artwork, Playback.playing, Playback.features)
         if (content == shownNotification) return
         shownNotification = content
@@ -136,6 +141,7 @@ class PlaybackService : Service() {
     override fun onDestroy() {
         Playback.detach(this)
         wakeLock.release()
+        chip.stop()
         session.release()
         super.onDestroy()
     }

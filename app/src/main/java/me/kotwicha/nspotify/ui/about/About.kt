@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.about
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.kotwicha.nspotify.BuildConfig
 import me.kotwicha.nspotify.R
+import me.kotwicha.nspotify.ui.component.SheetAction
+import me.kotwicha.nspotify.ui.theme.muted
 
 private const val UBLOCK_SOURCE = "https://github.com/gorhill/uBlock"
 

@@ -1,8 +1,10 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import me.kotwicha.nspotify.download.Downloads
+import me.kotwicha.nspotify.playback.Offline
 import java.io.File
 import javax.swing.SwingUtilities
 import kotlin.concurrent.thread

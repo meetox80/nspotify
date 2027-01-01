@@ -1,37 +1,30 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.bridge
 
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
+import me.kotwicha.nspotify.model.Form
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.Now
+import me.kotwicha.nspotify.model.Player
+import me.kotwicha.nspotify.platform.Browser
 import org.json.JSONObject
 import org.mozilla.geckoview.WebExtension
 
-private const val SEEK_HOLD_MILLIS = 3000L
-private const val SEEK_TOLERANCE_MILLIS = 2000L
-
-class SpotifyError(message: String) : Exception(message)
-
 object Spotify {
     private val scope = MainScope()
-    private var port: WebExtension.Port? = null
-    private var nextId = 0
-    private val pending = mutableMapOf<Int, (JSONObject) -> Unit>()
-    private val waiting = mutableListOf<() -> Unit>()
-
-    private var seekTarget = 0L
-    private var seekUri: String? = null
-    private var seekAt = 0L
+    private val transport = Transport(::onEvent)
+    private val seekHold = SeekHold(SystemClock::elapsedRealtime)
 
     var signedIn by mutableStateOf<Boolean?>(null)
         private set
     var player by mutableStateOf<Player?>(null)
+        private set
+    var now by mutableStateOf<Now?>(null)
         private set
     var form by mutableStateOf<Form?>(null)
         private set
@@ -81,25 +74,8 @@ object Spotify {
 
     fun seek(position: Long) {
         val current = player ?: return
-        seekTarget = position.coerceIn(0, current.duration.coerceAtLeast(0))
-        seekUri = current.track?.uri
-        seekAt = SystemClock.elapsedRealtime()
-        player = current.copy(position = seekTarget, receivedAt = seekAt)
+        player = seekHold.begin(current, position)
         send("seek", JSONObject().put("position", position))
-    }
-
-    private fun held(next: Player): Player {
-        val waited = SystemClock.elapsedRealtime() - seekAt
-        if (seekUri == null || next.track?.uri != seekUri || waited > SEEK_HOLD_MILLIS) {
-            seekUri = null
-            return next
-        }
-        val expected = seekTarget + if (next.playing) waited else 0
-        if (kotlin.math.abs(next.position - expected) < SEEK_TOLERANCE_MILLIS) {
-            seekUri = null
-            return next
-        }
-        return next.copy(position = expected)
     }
 
     fun launch(block: suspend Spotify.() -> Unit) {
@@ -115,61 +91,23 @@ object Spotify {
     fun send(method: String, parameters: JSONObject = JSONObject()) = launch { call(method, parameters) }
 
     suspend fun call(method: String, parameters: JSONObject = JSONObject()): JSONObject =
-        suspendCancellableCoroutine { continuation ->
-            val id = ++nextId
-            val post: () -> Unit = {
-                port?.postMessage(JSONObject().put("id", id).put("method", method).put("params", parameters))
-            }
-            pending[id] = { answer ->
-                if (answer.has("error")) {
-                    continuation.resumeWithException(SpotifyError(answer.getString("error")))
-                } else {
-                    continuation.resume(answer.optJSONObject("result") ?: JSONObject())
-                }
-            }
-            continuation.invokeOnCancellation {
-                pending.remove(id)
-                waiting.remove(post)
-            }
-            if (port == null) waiting.add(post) else post()
-        }
+        transport.call(method, parameters)
 
-    fun attach(extension: WebExtension) {
-        extension.setMessageDelegate(
-            object : WebExtension.MessageDelegate {
-                override fun onConnect(connected: WebExtension.Port) {
-                    port = connected
-                    connected.setDelegate(portDelegate)
-                    waiting.toList().also { waiting.clear() }.forEach { it() }
-                }
-            },
-            "bridge",
-        )
-    }
+    fun attach(extension: WebExtension) = transport.attach(extension)
 
     fun pagesChanged() {
         scope.launch { foreignPage = Browser.foreignPage }
     }
 
-    private val portDelegate = object : WebExtension.PortDelegate {
-        override fun onPortMessage(message: Any, source: WebExtension.Port) {
-            val json = message as? JSONObject ?: return
-            when (json.optString("event")) {
-                "" -> pending.remove(json.optInt("id"))?.invoke(json)
-                "session" -> onSession(json.getBoolean("signedIn"))
-                "player" -> onPlayer(held(parsePlayer(json)))
-                "blocked" -> blocked = json.optJSONArray("uris").strings().toSet()
-                "form" -> form = if (json.optBoolean("gone")) null else parseForm(json)
-                "expired" -> Browser.reload()
-                "ready" -> ready = true
-            }
-        }
-
-        override fun onDisconnect(source: WebExtension.Port) {
-            if (port !== source) return
-            port = null
-            val failure = JSONObject().put("error", "Lost the connection to Spotify")
-            pending.values.toList().also { pending.clear() }.forEach { it(failure) }
+    private fun onEvent(json: JSONObject) {
+        when (json.optString("event")) {
+            "session" -> onSession(json.getBoolean("signedIn"))
+            "now" -> now = parseNow(json)
+            "player" -> onPlayer(seekHold.apply(parsePlayer(json)))
+            "blocked" -> blocked = json.optJSONArray("uris").strings().toSet()
+            "form" -> form = if (json.optBoolean("gone")) null else parseForm(json)
+            "expired" -> Browser.reload()
+            "ready" -> ready = true
         }
     }
 
@@ -186,6 +124,7 @@ object Spotify {
             if (previous == false) webRequested = false
         } else {
             player = null
+            now = null
             likes.clear()
             blocked = emptySet()
             Browser.signIn()

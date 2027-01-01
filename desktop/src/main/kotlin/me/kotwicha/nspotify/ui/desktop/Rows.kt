@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -29,10 +29,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import me.kotwicha.nspotify.Item
 import me.kotwicha.nspotify.R
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.ItemType
+import me.kotwicha.nspotify.ui.component.ItemArt
+import me.kotwicha.nspotify.ui.theme.muted
 
-private val Item.startable get() = type != "user" && type != "folder"
+private val Item.startable get() = type != ItemType.User && type != ItemType.Folder
 
 @Composable
 fun CoverPlay(item: Item, hovered: Boolean, modifier: Modifier, corner: Dp = 8.dp, onPlay: () -> Unit = { play(item) }) {

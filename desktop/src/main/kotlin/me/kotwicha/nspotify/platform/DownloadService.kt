@@ -1,4 +1,6 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
+
+import me.kotwicha.nspotify.download.Downloads
 
 class DownloadService : Runnable {
     override fun run() {

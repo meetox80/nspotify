@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.host
 
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -7,12 +7,12 @@ import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import coil3.size.Precision
-import java.io.File
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import okio.Path.Companion.toOkioPath
+import java.io.File
 
 private const val MEMORY_BYTES = 256L * 1024 * 1024
 private const val DISK_BYTES = 512L * 1024 * 1024

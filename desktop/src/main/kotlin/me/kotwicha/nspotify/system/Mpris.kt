@@ -1,5 +1,6 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.system
 
+import me.kotwicha.nspotify.host.Preferences
 import org.freedesktop.dbus.DBusPath
 import org.freedesktop.dbus.annotations.DBusInterfaceName
 import org.freedesktop.dbus.connections.impl.DBusConnection

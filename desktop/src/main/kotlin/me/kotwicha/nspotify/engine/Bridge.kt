@@ -1,16 +1,17 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.engine
 
+import me.kotwicha.nspotify.host.Paths
+import org.java_websocket.WebSocket
+import org.java_websocket.handshake.ClientHandshake
+import org.java_websocket.server.WebSocketServer
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.net.InetSocketAddress
 import java.security.SecureRandom
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 import javax.swing.SwingUtilities
-import org.java_websocket.WebSocket
-import org.java_websocket.handshake.ClientHandshake
-import org.java_websocket.server.WebSocketServer
-import org.json.JSONArray
-import org.json.JSONObject
 
 class Bridge(
     private val connected: (WebSocket) -> Unit,

@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,9 +34,23 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import me.kotwicha.nspotify.Item
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.objects
+import me.kotwicha.nspotify.bridge.objects
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.ui.component.EmptyState
+import me.kotwicha.nspotify.ui.component.Loading
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.desktop.Card
+import me.kotwicha.nspotify.ui.desktop.GUTTER
+import me.kotwicha.nspotify.ui.desktop.ScrollList
+import me.kotwicha.nspotify.ui.desktop.Tiles
+import me.kotwicha.nspotify.ui.desktop.columnsFor
+import me.kotwicha.nspotify.ui.load.load
+import me.kotwicha.nspotify.ui.load.rememberItems
+import me.kotwicha.nspotify.ui.navigation.CollectionTarget
+import me.kotwicha.nspotify.ui.navigation.Editor
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.navigation.Route
 import org.json.JSONArray
 
 private const val PAGE = 50

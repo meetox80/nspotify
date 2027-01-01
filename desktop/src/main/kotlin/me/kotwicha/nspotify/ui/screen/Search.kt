@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -33,11 +33,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import me.kotwicha.nspotify.Item
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Section
-import me.kotwicha.nspotify.Spotify
-import me.kotwicha.nspotify.parseSections
+import me.kotwicha.nspotify.bridge.parseSections
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.Section
+import me.kotwicha.nspotify.ui.component.ItemArt
+import me.kotwicha.nspotify.ui.component.Loading
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.desktop.Card
+import me.kotwicha.nspotify.ui.desktop.GUTTER
+import me.kotwicha.nspotify.ui.desktop.ScrollList
+import me.kotwicha.nspotify.ui.desktop.Selection
+import me.kotwicha.nspotify.ui.desktop.Shelf
+import me.kotwicha.nspotify.ui.desktop.TableRow
+import me.kotwicha.nspotify.ui.desktop.Tiles
+import me.kotwicha.nspotify.ui.desktop.activate
+import me.kotwicha.nspotify.ui.desktop.columnsFor
+import me.kotwicha.nspotify.ui.desktop.options
+import me.kotwicha.nspotify.ui.desktop.play
+import me.kotwicha.nspotify.ui.desktop.secondaryClick
+import me.kotwicha.nspotify.ui.load.load
 
 object Query {
     var text by mutableStateOf("")

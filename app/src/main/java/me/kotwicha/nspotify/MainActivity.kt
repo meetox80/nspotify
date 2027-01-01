@@ -14,15 +14,22 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import me.kotwicha.nspotify.ui.App
-import me.kotwicha.nspotify.ui.Nav
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.download.Downloads
+import me.kotwicha.nspotify.platform.Browser
+import me.kotwicha.nspotify.platform.BrowserHost
+import me.kotwicha.nspotify.platform.Network
+import me.kotwicha.nspotify.platform.Page
+import me.kotwicha.nspotify.platform.Prompts
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.screen.App
 import org.mozilla.geckoview.GeckoView
 
 private const val ACTION_UBLOCK = "me.kotwicha.nspotify.UBLOCK"

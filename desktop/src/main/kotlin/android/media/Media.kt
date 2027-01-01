@@ -1,5 +1,7 @@
 package android.media
 
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.IOException
 import java.io.RandomAccessFile
 import java.net.StandardProtocolFamily
@@ -15,8 +17,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.SwingUtilities
 import kotlin.concurrent.thread
-import org.json.JSONArray
-import org.json.JSONObject
 
 class AudioAttributes {
     class Builder {

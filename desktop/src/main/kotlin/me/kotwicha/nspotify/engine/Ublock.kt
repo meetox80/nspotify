@@ -1,8 +1,10 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.engine
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import me.kotwicha.nspotify.host.Paths
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -10,7 +12,6 @@ import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
-import org.json.JSONObject
 
 private const val LATEST = "https://addons.mozilla.org/api/v5/addons/addon/ublock-origin/"
 private const val CONNECT_MILLIS = 5_000

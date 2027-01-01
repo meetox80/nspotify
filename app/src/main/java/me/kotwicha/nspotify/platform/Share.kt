@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.platform
 
 import android.content.Context
 import android.content.Intent

@@ -1,9 +1,12 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.host
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import me.kotwicha.nspotify.R
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.engine.Firefox
 
 enum class Stage(val label: Int, val start: Float, val end: Float) {
     Checking(R.string.startup_checking, 0.02f, 0.02f),

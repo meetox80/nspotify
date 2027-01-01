@@ -1,8 +1,12 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.equalizer
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import me.kotwicha.nspotify.R
+import me.kotwicha.nspotify.bridge.Spotify
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.log10
@@ -11,8 +15,6 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
-import org.json.JSONArray
-import org.json.JSONObject
 
 object Equalizer {
     const val LIMIT = 12f

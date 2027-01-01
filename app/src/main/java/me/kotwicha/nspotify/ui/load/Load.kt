@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.load
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -7,10 +7,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import me.kotwicha.nspotify.Item
-import me.kotwicha.nspotify.parseItems
-import me.kotwicha.nspotify.Spotify
-import me.kotwicha.nspotify.SpotifyError
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.bridge.SpotifyError
+import me.kotwicha.nspotify.bridge.parseItems
+import me.kotwicha.nspotify.model.Item
 import org.json.JSONObject
 
 private val cache = mutableMapOf<String, JSONObject>()

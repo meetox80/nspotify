@@ -1,11 +1,12 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.platform
 
 import coil3.PlatformContext
-import java.awt.Toolkit
-import java.awt.datatransfer.StringSelection
 import me.kotwicha.nspotify.R
 import me.kotwicha.nspotify.Resources
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.ui.navigation.Nav
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 
 fun share(context: PlatformContext, uri: String) {
     val parts = uri.split(":")

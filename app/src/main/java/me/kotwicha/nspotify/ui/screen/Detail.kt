@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -52,11 +52,26 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.kotwicha.nspotify.Item
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.parseSections
-import me.kotwicha.nspotify.Spotify
-import me.kotwicha.nspotify.text
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.bridge.parseSections
+import me.kotwicha.nspotify.bridge.text
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.ItemType
+import me.kotwicha.nspotify.ui.component.Art
+import me.kotwicha.nspotify.ui.component.Loading
+import me.kotwicha.nspotify.ui.component.TrackRow
+import me.kotwicha.nspotify.ui.component.bouncy
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.load.invalidate
+import me.kotwicha.nspotify.ui.load.load
+import me.kotwicha.nspotify.ui.load.rememberItems
+import me.kotwicha.nspotify.ui.navigation.CollectionTarget
+import me.kotwicha.nspotify.ui.navigation.Menu
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.navigation.Route
+import me.kotwicha.nspotify.ui.theme.ArtTheme
+import me.kotwicha.nspotify.ui.theme.muted
 
 private enum class Order(val label: Int) {
     Custom(R.string.sort_custom),
@@ -123,16 +138,16 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
     val tracks = rememberItems(loads, "tracks")
     val sections = remember(page) { parseSections(page.optJSONArray("sections")) }
     val context = page.optString("context")
-    val type = page.optString("type")
+    val type = ItemType.of(page.optString("type"))
     val image = page.text("image")
     val last = loads.last().value
     val list = rememberLazyListState()
     val scrolled by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > 640 } }
-    val title = if (type == "collection") stringResource(R.string.liked_songs) else page.optString("title")
+    val title = if (type == ItemType.Collection) stringResource(R.string.liked_songs) else page.optString("title")
     val saved = Spotify.isLiked(uri, page.optBoolean("saved"))
     val owned = page.optBoolean("owned")
     val description = page.optString("description")
-    val listed = type == "playlist" || type == "collection"
+    val listed = type == ItemType.Playlist || type == ItemType.Collection
     val filtering = query.isNotBlank() || order != Order.Custom
     val more = last != null && last.optInt("next") < last.optInt("total") && last.optInt("next") > offsets.last()
     LaunchedEffect(filtering, offsets.size, more) {
@@ -153,13 +168,13 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                             .padding(top = 64.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        val shape = if (type == "artist" || type == "user") CircleShape else RoundedCornerShape(28.dp)
+                        val shape = if (type == ItemType.Artist || type == ItemType.User) CircleShape else RoundedCornerShape(28.dp)
                         val full = page.text("full") ?: image
                         Art(
                             image,
                             Modifier.size(232.dp).shadow(24.dp, shape).bouncy { if (full != null) Nav.picture = full },
                             shape = shape,
-                            liked = type == "collection",
+                            liked = type == ItemType.Collection,
                         )
                         Text(
                             title,
@@ -167,7 +182,7 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp),
                         )
-                        if (type == "user") {
+                        if (type == ItemType.User) {
                             Row(
                                 Modifier.padding(top = 8.dp, bottom = 16.dp),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -203,12 +218,12 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                                 modifier = Modifier.padding(horizontal = 24.dp).bouncy { expanded = !expanded },
                             )
                         }
-                        if (type != "user") Row(
+                        if (type != ItemType.User) Row(
                             Modifier.padding(top = 12.dp, bottom = 20.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            if (type != "collection" && !owned) {
+                            if (type != ItemType.Collection && !owned) {
                                 IconButton(onClick = {
                                     Spotify.setLiked(uri, !saved) { invalidate("library", "open") }
                                 }) {
@@ -216,7 +231,7 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                                         painterResource(if (saved) R.drawable.ic_heart_filled else R.drawable.ic_heart),
                                         stringResource(
                                             when {
-                                                type == "artist" -> if (saved) R.string.unfollow else R.string.follow
+                                                type == ItemType.Artist -> if (saved) R.string.unfollow else R.string.follow
                                                 else -> if (saved) R.string.remove_like else R.string.like
                                             },
                                         ),
@@ -224,7 +239,7 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                                     )
                                 }
                             }
-                            if (type != "show" && type != "episode") {
+                            if (type != ItemType.Show && type != ItemType.Episode) {
                                 FilledTonalIconButton(
                                     onClick = { Spotify.send("play", params("context" to context, "shuffle" to true)) },
                                     shapes = IconButtonDefaults.shapes(),
@@ -235,7 +250,7 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                             }
                             Button(
                                 onClick = {
-                                    val shuffle = if (type == "show" || type == "episode") null else false
+                                    val shuffle = if (type == ItemType.Show || type == ItemType.Episode) null else false
                                     Spotify.send("play", params("context" to context, "shuffle" to shuffle))
                                 },
                                 shapes = ButtonDefaults.shapes(),
@@ -263,7 +278,7 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                                 Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more))
                             }
                         }
-                        if (type == "artist") {
+                        if (type == ItemType.Artist) {
                             AssistChip(
                                 onClick = { Nav.show(Route.Discography(uri)) },
                                 label = { Text(stringResource(R.string.discography)) },
@@ -273,7 +288,7 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                         }
                     }
                 }
-                if (type == "user" && tracks.isNotEmpty()) {
+                if (type == ItemType.User && tracks.isNotEmpty()) {
                     item {
                         Text(
                             stringResource(R.string.top_tracks),
@@ -291,8 +306,8 @@ fun DetailScreen(uri: String, bottom: PaddingValues) {
                         above = shown.getOrNull(index - 1)?.uid,
                         below = shown.getOrNull(index + 1)?.uid,
                     )
-                    TrackRow(track, number = if (type == "album") index + 1 else null, menu = menu) {
-                        val from = if (type == "user") track.albumUri ?: track.uri else context
+                    TrackRow(track, number = if (type == ItemType.Album) index + 1 else null, menu = menu) {
+                        val from = if (type == ItemType.User) track.albumUri ?: track.uri else context
                         Spotify.send("play", params("context" to from, "track" to track.uri, "uid" to track.uid))
                     }
                 }

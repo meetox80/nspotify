@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,12 +31,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import me.kotwicha.nspotify.Network
-import me.kotwicha.nspotify.Player
+import androidx.compose.ui.unit.dp
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.model.Player
+import me.kotwicha.nspotify.platform.Network
+import me.kotwicha.nspotify.ui.component.Loading
+import me.kotwicha.nspotify.ui.component.StatusFade
+import me.kotwicha.nspotify.ui.downloads.DownloadsScreen
+import me.kotwicha.nspotify.ui.downloads.OfflineScreen
+import me.kotwicha.nspotify.ui.equalizer.EqualizerSheet
+import me.kotwicha.nspotify.ui.load.clearCache
+import me.kotwicha.nspotify.ui.menu.Sheets
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.navigation.Route
+import me.kotwicha.nspotify.ui.navigation.Tab
+import me.kotwicha.nspotify.ui.picture.Picture
+import me.kotwicha.nspotify.ui.theme.AppTheme
 
 private class Destination(val tab: Tab, val icon: Int, val selected: Int, val label: Int)
 

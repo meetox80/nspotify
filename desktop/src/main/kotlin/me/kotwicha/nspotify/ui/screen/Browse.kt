@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,12 +29,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import me.kotwicha.nspotify.Item
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.objects
-import me.kotwicha.nspotify.parseItems
-import me.kotwicha.nspotify.parseSections
-import me.kotwicha.nspotify.text
+import me.kotwicha.nspotify.bridge.objects
+import me.kotwicha.nspotify.bridge.parseItems
+import me.kotwicha.nspotify.bridge.parseSections
+import me.kotwicha.nspotify.bridge.text
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.ui.component.EmptyState
+import me.kotwicha.nspotify.ui.component.Loading
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.desktop.GUTTER
+import me.kotwicha.nspotify.ui.desktop.ItemRow
+import me.kotwicha.nspotify.ui.desktop.ScrollList
+import me.kotwicha.nspotify.ui.desktop.Shelf
+import me.kotwicha.nspotify.ui.desktop.Tiles
+import me.kotwicha.nspotify.ui.desktop.columnsFor
+import me.kotwicha.nspotify.ui.load.load
+import me.kotwicha.nspotify.ui.load.rememberItems
+import me.kotwicha.nspotify.ui.navigation.Nav
 import org.json.JSONObject
 
 @Composable

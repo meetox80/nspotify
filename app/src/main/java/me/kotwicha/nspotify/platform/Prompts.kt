@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import android.app.Activity
 import android.app.AlertDialog

@@ -1,16 +1,19 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.system
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.lyrics.lyricsLibrary
+import org.json.JSONArray
+import org.json.JSONObject
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
 
 private const val ENDPOINT = "http://127.0.0.1:47113/"
 private const val ORIGIN = "chrome-extension://nspotify"
@@ -20,7 +23,6 @@ private const val RETRY = 5_000L
 object GnomeLyrics {
     private val scope = MainScope()
     private val client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
-    private val lyrics = mutableMapOf<String, JSONArray>()
     private val loading = mutableSetOf<String>()
     private var current: NowPlayingInfo? = null
     private var beat: Job? = null
@@ -66,30 +68,28 @@ object GnomeLyrics {
             .put("playing", info.playing)
             .put("speed", 1)
             .put("position", info.positionNow() / 1000)
-            .put("lines", lyrics[info.id] ?: JSONArray())
+            .put("lines", linesOf(info.id))
+    }
+
+    private fun linesOf(uri: String): JSONArray {
+        val lines = JSONArray()
+        lyricsLibrary.cached(uri).orEmpty().forEach { lines.put(JSONArray().put(it.time).put(it.words)) }
+        return lines
     }
 
     private fun load(uri: String) {
-        if (!uri.startsWith("spotify:track:") || !Spotify.ready || uri in lyrics || !loading.add(uri)) return
+        if (!Spotify.ready || lyricsLibrary.cached(uri) != null || !loading.add(uri)) return
         scope.launch {
-            runCatching { Spotify.call("lyrics", JSONObject().put("uri", uri)) }
-                .onSuccess { found ->
-                    val lines = JSONArray()
-                    if (found.optBoolean("synced")) {
-                        val source = found.getJSONArray("lines")
-                        for (index in 0 until source.length()) {
-                            val line = source.getJSONObject(index)
-                            lines.put(JSONArray().put(line.getLong("time")).put(line.getString("words")))
-                        }
-                    }
-                    lyrics[uri] = lines
-                    loading.remove(uri)
-                    if (current?.id == uri) send()
-                }
-                .onFailure {
-                    delay(RETRY)
-                    loading.remove(uri)
-                }
+            try {
+                lyricsLibrary.linesOf(uri)
+                loading.remove(uri)
+                if (current?.id == uri) send()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                delay(RETRY)
+                loading.remove(uri)
+            }
         }
     }
 }

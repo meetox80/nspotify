@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -8,6 +8,9 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.download.Downloads
+import me.kotwicha.nspotify.playback.Offline
 
 object Network {
     var online by mutableStateOf(true)

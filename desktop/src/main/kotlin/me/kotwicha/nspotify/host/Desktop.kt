@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.host
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf

@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,8 +25,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import me.kotwicha.nspotify.Preferences
 import me.kotwicha.nspotify.R
+import me.kotwicha.nspotify.host.Preferences
+import me.kotwicha.nspotify.ui.equalizer.EqualizerPanel
+import me.kotwicha.nspotify.ui.theme.muted
 
 object SettingsScreen {
     var open by mutableStateOf(false)

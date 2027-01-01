@@ -1,5 +1,7 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.engine
 
+import me.kotwicha.nspotify.host.Paths
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -10,7 +12,6 @@ import java.nio.channels.Channels
 import java.nio.channels.SocketChannel
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
-import org.json.JSONObject
 
 private const val START_SECONDS = 30L
 const val UBLOCK_UUID = "6c0f1a52-8d3e-4b7a-9a55-2f1b7c4e9d10"

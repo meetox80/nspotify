@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,14 +47,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import me.kotwicha.nspotify.Item
-import me.kotwicha.nspotify.Player
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.parseSections
-import me.kotwicha.nspotify.parseItems
-import me.kotwicha.nspotify.Spotify
-import me.kotwicha.nspotify.objects
-import me.kotwicha.nspotify.text
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.bridge.objects
+import me.kotwicha.nspotify.bridge.parseItems
+import me.kotwicha.nspotify.bridge.parseSections
+import me.kotwicha.nspotify.bridge.text
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.Player
+import me.kotwicha.nspotify.ui.component.EmptyState
+import me.kotwicha.nspotify.ui.component.Loading
+import me.kotwicha.nspotify.ui.component.TrackRow
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.load.load
+import me.kotwicha.nspotify.ui.load.rememberItems
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.theme.ArtTheme
 import org.json.JSONObject
 
 @OptIn(ExperimentalMaterial3Api::class)

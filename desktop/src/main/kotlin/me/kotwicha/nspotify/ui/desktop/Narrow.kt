@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -30,9 +30,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.kotwicha.nspotify.Player
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.model.Player
+import me.kotwicha.nspotify.ui.component.Art
+import me.kotwicha.nspotify.ui.component.LikeButton
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.navigation.Route
+import me.kotwicha.nspotify.ui.navigation.Tab
+import me.kotwicha.nspotify.ui.screen.Panel
+import me.kotwicha.nspotify.ui.screen.Side
+import me.kotwicha.nspotify.ui.screen.SidePanel
+import me.kotwicha.nspotify.ui.screen.toggle
 
 val BREAKPOINT = 700.dp
 

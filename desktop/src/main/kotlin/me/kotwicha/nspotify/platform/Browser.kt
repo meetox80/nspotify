@@ -1,18 +1,25 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.engine.Bridge
+import me.kotwicha.nspotify.engine.Firefox
+import me.kotwicha.nspotify.engine.UBLOCK_UUID
+import me.kotwicha.nspotify.engine.Ublock
+import me.kotwicha.nspotify.host.Stage
+import me.kotwicha.nspotify.host.Startup
+import org.java_websocket.WebSocket
+import org.json.JSONObject
+import org.mozilla.geckoview.WebExtension
 import java.io.File
 import java.net.URI
 import java.util.concurrent.Executors
 import javax.swing.SwingUtilities
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.launch
-import org.java_websocket.WebSocket
-import org.json.JSONObject
-import org.mozilla.geckoview.WebExtension
 
 private const val HOME = "https://open.spotify.com/"
 private const val LOGIN = "https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F"

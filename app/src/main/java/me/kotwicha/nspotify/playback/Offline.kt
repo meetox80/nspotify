@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.playback
 
 import android.graphics.BitmapFactory
 import android.media.AudioAttributes
@@ -7,6 +7,10 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import me.kotwicha.nspotify.download.Downloads
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.platform.Network
+import me.kotwicha.nspotify.platform.Playback
 import java.io.IOException
 
 object Offline {

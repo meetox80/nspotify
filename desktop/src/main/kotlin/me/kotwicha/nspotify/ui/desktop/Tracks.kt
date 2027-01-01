@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
@@ -29,9 +29,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.kotwicha.nspotify.Item
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.ui.component.LikeButton
+import me.kotwicha.nspotify.ui.component.PlayingBars
+import me.kotwicha.nspotify.ui.component.time
+import me.kotwicha.nspotify.ui.navigation.Menu
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.theme.muted
 
 private val NUMBER = 36.dp
 private val PLAYS = 120.dp
@@ -86,7 +92,7 @@ fun TableRow(item: Item, number: Int, menu: Menu = Menu(item), art: Boolean = tr
         RowScaffold(Modifier.clickable { Selection.click(item, among, onClick) }) {
             if (!Screen.narrow) Box(Modifier.width(NUMBER), contentAlignment = Alignment.Center) {
                 when {
-                    active -> Equalizer(player?.playing == true, colors.primary, Modifier.size(18.dp))
+                    active -> PlayingBars(player?.playing == true, colors.primary, Modifier.size(18.dp))
                     hovered -> Icon(painterResource(R.drawable.ic_play), stringResource(R.string.play), Modifier.size(20.dp).clickable(onClick = onClick))
                     else -> Text("$number", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.muted)
                 }

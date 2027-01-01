@@ -1,7 +1,5 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
-import androidx.compose.runtime.SideEffect
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -11,6 +9,7 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,6 +23,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,11 +33,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.kotwicha.nspotify.Browser
-import me.kotwicha.nspotify.Network
-import me.kotwicha.nspotify.Player
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.model.Player
+import me.kotwicha.nspotify.platform.Browser
+import me.kotwicha.nspotify.platform.Network
+import me.kotwicha.nspotify.ui.component.EmptyState
+import me.kotwicha.nspotify.ui.desktop.BREAKPOINT
+import me.kotwicha.nspotify.ui.desktop.BottomBar
+import me.kotwicha.nspotify.ui.desktop.FullPlayer
+import me.kotwicha.nspotify.ui.desktop.MiniPlayer
+import me.kotwicha.nspotify.ui.desktop.Screen
+import me.kotwicha.nspotify.ui.desktop.Settings
+import me.kotwicha.nspotify.ui.desktop.Sidebar
+import me.kotwicha.nspotify.ui.desktop.SongTheme
+import me.kotwicha.nspotify.ui.desktop.StartupScreen
+import me.kotwicha.nspotify.ui.desktop.TopBar
+import me.kotwicha.nspotify.ui.downloads.DownloadsScreen
+import me.kotwicha.nspotify.ui.downloads.OfflineScreen
+import me.kotwicha.nspotify.ui.load.clearCache
+import me.kotwicha.nspotify.ui.menu.Sheets
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.navigation.Route
+import me.kotwicha.nspotify.ui.navigation.Tab
+import me.kotwicha.nspotify.ui.picture.Picture
+import me.kotwicha.nspotify.ui.theme.AppTheme
 
 @Composable
 fun App() {

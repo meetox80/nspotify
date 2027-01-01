@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,12 +25,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import me.kotwicha.nspotify.Player
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Ref
-import me.kotwicha.nspotify.Spotify
-import me.kotwicha.nspotify.objects
-import me.kotwicha.nspotify.text
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.bridge.objects
+import me.kotwicha.nspotify.bridge.text
+import me.kotwicha.nspotify.model.Player
+import me.kotwicha.nspotify.model.Ref
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.load.invalidate
+import me.kotwicha.nspotify.ui.load.load
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.screen.Panel
+import me.kotwicha.nspotify.ui.screen.Side
+import me.kotwicha.nspotify.ui.screen.position
+import me.kotwicha.nspotify.ui.theme.muted
 
 private val BREAKS = Regex("\\s*\\n\\s*")
 

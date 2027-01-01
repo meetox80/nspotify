@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.desktop
 
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -48,11 +48,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import me.kotwicha.nspotify.Item
-import me.kotwicha.nspotify.Playback
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Section
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.ItemType
+import me.kotwicha.nspotify.model.Section
+import me.kotwicha.nspotify.platform.Playback
+import me.kotwicha.nspotify.ui.component.ItemArt
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.navigation.CollectionTarget
+import me.kotwicha.nspotify.ui.navigation.Menu
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.theme.muted
 
 val GUTTER: Dp get() = if (Screen.narrow) 16.dp else 28.dp
 private val CARD = 168.dp
@@ -69,7 +76,7 @@ fun Modifier.secondaryClick(action: () -> Unit): Modifier = pointerInput(action)
     }
 }
 
-val Item.playable get() = type == "track" || type == "episode"
+val Item.playable get() = type == ItemType.Track || type == ItemType.Episode
 
 object Selection {
     var extend = false
@@ -120,7 +127,7 @@ fun activate(item: Item) {
 fun options(item: Item) {
     when {
         item.playable -> Nav.menu = Menu(item)
-        item.type == "playlist" || item.type == "album" || item.type == "artist" -> Nav.collection = CollectionTarget(
+        item.type == ItemType.Playlist || item.type == ItemType.Album || item.type == ItemType.Artist -> Nav.collection = CollectionTarget(
             uri = item.uri,
             type = item.type,
             title = item.title,
@@ -179,7 +186,7 @@ fun Card(item: Item, modifier: Modifier = Modifier, onOptions: (() -> Unit)? = n
         Column(Modifier.padding(10.dp)) {
             Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
                 ItemArt(item, Modifier.fillMaxSize(), corner = 14.dp)
-                if (hovered && item.type != "user" && item.type != "folder") {
+                if (hovered && item.type != ItemType.User && item.type != ItemType.Folder) {
                     FilledIconButton(
                         onClick = { play(item) },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).size(48.dp).shadow(8.dp, MaterialTheme.shapes.extraLarge),

@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.screen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -62,11 +62,14 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import me.kotwicha.nspotify.Action
-import me.kotwicha.nspotify.Field
-import me.kotwicha.nspotify.Form
 import me.kotwicha.nspotify.R
-import me.kotwicha.nspotify.Spotify
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.model.Action
+import me.kotwicha.nspotify.model.Field
+import me.kotwicha.nspotify.model.FieldType
+import me.kotwicha.nspotify.model.Form
+import me.kotwicha.nspotify.ui.component.params
+import me.kotwicha.nspotify.ui.theme.muted
 import org.json.JSONObject
 
 private const val PROVIDER = "Continue with "
@@ -104,7 +107,7 @@ fun Welcome(form: Form) {
     fun submit(action: Action) {
         val filled = JSONObject()
         form.fields.forEach { field ->
-            if (field.type != "checkbox") values[field.id]?.let { filled.put(field.id, it) }
+            if (field.type != FieldType.Checkbox) values[field.id]?.let { filled.put(field.id, it) }
         }
         busy = action.primary
         Spotify.send("form", params("values" to filled, "click" to action.id))
@@ -141,7 +144,7 @@ fun Welcome(form: Form) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     form.fields.forEach { field ->
                         when (field.type) {
-                            "checkbox" -> Row(
+                            FieldType.Checkbox -> Row(
                                 Modifier.fillMaxWidth().clickable {
                                     Spotify.send("form", params("values" to JSONObject().put(field.id, !field.checked), "click" to null))
                                 },
@@ -150,7 +153,7 @@ fun Welcome(form: Form) {
                                 Checkbox(field.checked, onCheckedChange = null, modifier = Modifier.padding(8.dp))
                                 Text(field.label)
                             }
-                            "code" -> Code(values[field.id].orEmpty(), field.length) { entered ->
+                            FieldType.Code -> Code(values[field.id].orEmpty(), field.length) { entered ->
                                 val complete = entered.length == field.length && values[field.id] != entered
                                 values[field.id] = entered
                                 if (complete) primary.firstOrNull()?.let(::submit)
@@ -250,12 +253,12 @@ private fun Code(value: String, length: Int, onChange: (String) -> Unit) {
 
 @Composable
 private fun Input(field: Field, value: String, onChange: (String) -> Unit, onDone: () -> Unit) {
-    val secret = field.type == "password"
+    val secret = field.type == FieldType.Password
     var revealed by remember { mutableStateOf(false) }
     val keyboard = when (field.type) {
-        "password" -> KeyboardType.Password
-        "number" -> KeyboardType.Number
-        "tel" -> KeyboardType.Phone
+        FieldType.Password -> KeyboardType.Password
+        FieldType.Number -> KeyboardType.Number
+        FieldType.Phone -> KeyboardType.Phone
         else -> KeyboardType.Email
     }
     OutlinedTextField(

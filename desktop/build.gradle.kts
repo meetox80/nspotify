@@ -158,28 +158,15 @@ val androidSources = tasks.register<Sync>("androidSources") {
     filteringCharset = "UTF-8"
     filter { line: String ->
         if (line == "import androidx.compose.material3.ModalBottomSheet") {
-            "import me.kotwicha.nspotify.ui.DialogSheet as ModalBottomSheet"
+            "import me.kotwicha.nspotify.ui.desktop.DialogSheet as ModalBottomSheet"
         } else {
             line
         }
     }
     exclude(
-        "me/kotwicha/nspotify/Browser.kt",
-        "me/kotwicha/nspotify/DownloadService.kt",
         "me/kotwicha/nspotify/MainActivity.kt",
-        "me/kotwicha/nspotify/Network.kt",
-        "me/kotwicha/nspotify/Playback.kt",
-        "me/kotwicha/nspotify/PlaybackService.kt",
-        "me/kotwicha/nspotify/Prompts.kt",
-        "me/kotwicha/nspotify/ui/App.kt",
-        "me/kotwicha/nspotify/ui/Browse.kt",
-        "me/kotwicha/nspotify/ui/Detail.kt",
-        "me/kotwicha/nspotify/ui/Home.kt",
-        "me/kotwicha/nspotify/ui/Library.kt",
-        "me/kotwicha/nspotify/ui/Player.kt",
-        "me/kotwicha/nspotify/ui/Search.kt",
-        "me/kotwicha/nspotify/ui/SignIn.kt",
-        "me/kotwicha/nspotify/ui/Share.kt",
+        "me/kotwicha/nspotify/platform/**",
+        "me/kotwicha/nspotify/ui/screen/**",
     )
 }
 

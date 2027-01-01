@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -8,6 +8,10 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import me.kotwicha.nspotify.MainActivity
+import me.kotwicha.nspotify.R
+import me.kotwicha.nspotify.download.DownloadState
+import me.kotwicha.nspotify.download.Downloads
 
 private const val CHANNEL = "downloads"
 private const val NOTIFICATION = 2

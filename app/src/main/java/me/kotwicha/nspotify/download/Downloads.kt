@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.download
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -9,15 +9,22 @@ import android.util.Log
 import androidx.compose.runtime.mutableStateListOf
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
-import java.io.File
-import java.io.IOException
-import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.kotwicha.nspotify.bridge.objects
+import me.kotwicha.nspotify.bridge.parseItem
+import me.kotwicha.nspotify.model.Item
+import me.kotwicha.nspotify.model.ItemType
+import me.kotwicha.nspotify.platform.DownloadService
+import me.kotwicha.nspotify.platform.Network
+import me.kotwicha.nspotify.playback.Offline
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.net.URL
 
 enum class DownloadState { Queued, Active, Done, Failed }
 
@@ -101,7 +108,7 @@ object Downloads {
     }
 
     fun add(items: List<Item>, image: String? = null) {
-        items.filter { it.type == "track" }.forEach { item ->
+        items.filter { it.type == ItemType.Track }.forEach { item ->
             val index = entries.indexOfFirst { it.item.uri == item.uri }
             val entry = Download(item.copy(image = item.image ?: image), DownloadState.Queued)
             if (index < 0) {
@@ -255,7 +262,7 @@ object Downloads {
             item.artists.forEach { artists.put(JSONObject().put("uri", it.uri).put("name", it.name)) }
             array.put(
                 JSONObject()
-                    .put("type", item.type)
+                    .put("type", item.type.wire)
                     .put("uri", item.uri)
                     .put("title", item.title)
                     .put("subtitle", item.subtitle)

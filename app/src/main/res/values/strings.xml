@@ -2,6 +2,7 @@
     <string name="app_name">nspotify</string>
     <string name="ublock_settings">uBlock Origin settings</string>
     <string name="playback">Playback</string>
+    <string name="status_chip">Status bar lyrics</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="previous">Previous</string>

@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.platform
 
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
@@ -12,6 +12,8 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.playback.Offline
 import org.json.JSONObject
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.MediaSession
@@ -53,6 +55,8 @@ object Playback : MediaSession.Delegate {
         private set
 
     private var local = false
+
+    val offline get() = local
 
     val active get() = local || gap || media != null
 

@@ -1,12 +1,5 @@
 package me.kotwicha.nspotify
 
-import androidx.compose.ui.input.pointer.isCtrlPressed
-import androidx.compose.ui.input.pointer.isMetaPressed
-import androidx.compose.ui.input.pointer.isShiftPressed
-import me.kotwicha.nspotify.ui.Selection
-import me.kotwicha.nspotify.ui.Side
-import org.json.JSONArray
-import org.json.JSONObject
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,21 +21,41 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
+import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import me.kotwicha.nspotify.bridge.Spotify
+import me.kotwicha.nspotify.download.Downloads
+import me.kotwicha.nspotify.host.Desktop
+import me.kotwicha.nspotify.host.Images
+import me.kotwicha.nspotify.host.Instance
+import me.kotwicha.nspotify.host.Paths
+import me.kotwicha.nspotify.host.Preferences
+import me.kotwicha.nspotify.host.Windowing
+import me.kotwicha.nspotify.platform.Browser
+import me.kotwicha.nspotify.platform.Network
+import me.kotwicha.nspotify.platform.Playback
+import me.kotwicha.nspotify.playback.Offline
+import me.kotwicha.nspotify.system.Mixer
+import me.kotwicha.nspotify.ui.desktop.Selection
+import me.kotwicha.nspotify.ui.desktop.SettingsScreen
+import me.kotwicha.nspotify.ui.navigation.Nav
+import me.kotwicha.nspotify.ui.screen.App
+import me.kotwicha.nspotify.ui.screen.Panel
+import me.kotwicha.nspotify.ui.screen.Side
+import org.jetbrains.compose.resources.decodeToSvgPainter
+import org.json.JSONArray
+import org.json.JSONObject
 import java.awt.Dimension
 import java.awt.KeyboardFocusManager
 import java.awt.event.KeyEvent
 import java.net.URI
-import me.kotwicha.nspotify.ui.App
-import me.kotwicha.nspotify.ui.Nav
-import me.kotwicha.nspotify.ui.Panel
-import me.kotwicha.nspotify.ui.SettingsScreen
-import org.jetbrains.compose.resources.decodeToSvgPainter
 
 private val LINKABLE = setOf("track", "album", "artist", "playlist", "show", "episode")
 

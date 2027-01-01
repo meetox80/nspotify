@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify.ui
+package me.kotwicha.nspotify.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState

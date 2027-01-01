@@ -1,4 +1,4 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.host
 
 import java.lang.foreign.Arena
 import java.lang.foreign.FunctionDescriptor

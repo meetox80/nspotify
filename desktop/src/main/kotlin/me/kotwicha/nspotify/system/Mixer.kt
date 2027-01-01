@@ -1,8 +1,13 @@
-package me.kotwicha.nspotify
+package me.kotwicha.nspotify.system
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import me.kotwicha.nspotify.equalizer.Equalizer
+import me.kotwicha.nspotify.host.Paths
+import me.kotwicha.nspotify.host.Preferences
+import me.kotwicha.nspotify.platform.Playback
+import org.json.JSONArray
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -10,7 +15,6 @@ import javax.swing.SwingUtilities
 import kotlin.concurrent.thread
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import org.json.JSONArray
 
 private class Stream(val index: Int, val sink: Int, val volume: Float)
 

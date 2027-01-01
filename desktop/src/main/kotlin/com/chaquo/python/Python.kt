@@ -1,11 +1,11 @@
 package com.chaquo.python
 
 import com.chaquo.python.android.AndroidPlatform
-import java.io.File
-import me.kotwicha.nspotify.DownloadListener
-import me.kotwicha.nspotify.Paths
+import me.kotwicha.nspotify.download.DownloadListener
+import me.kotwicha.nspotify.host.Paths
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 
 private val PACKAGES = listOf(
     "rapidfuzz==3.14.3",
