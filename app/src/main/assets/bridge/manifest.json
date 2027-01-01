@@ -15,27 +15,27 @@
     "wss://*.spotify.com/*",
     "https://*.spotifycdn.com/*"
   ],
-  "background": { "scripts": ["data.js", "background.js", "library.js", "browse.js"] },
+  "background": { "scripts": ["background/main.js"], "type": "module" },
   "content_scripts": [
     {
       "matches": ["https://*.spotify.com/*"],
-      "css": ["hide.css"],
+      "css": ["content/hide.css"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://open.spotify.com/*"],
-      "js": ["clips.js"],
+      "js": ["content/clips.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
       "matches": ["https://open.spotify.com/*"],
-      "js": ["equalizer.js"],
+      "js": ["content/equalizer.js"],
       "run_at": "document_idle"
     },
     {
       "matches": ["https://accounts.spotify.com/*", "https://challenge.spotify.com/*"],
-      "js": ["form.js"],
+      "js": ["content/form.js"],
       "run_at": "document_idle"
     }
   ]
